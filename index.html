@@ -1,15 +1,15 @@
-<!doctype html><html lang=fr><meta charset=utf-8><meta name=referrer content=no-referrer><meta name=viewport content="width=device-width,initial-scale=1"><title>En commun · V6.3</title>
+<!doctype html><html lang=fr><meta charset=utf-8><meta name=referrer content=no-referrer><meta name=viewport content="width=device-width,initial-scale=1"><title>En commun · V6.3.1</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:540px;background:#f2f6f4;color:#123e40;font:15px system-ui;padding:20px 15px 100px}header,.row,summary,nav{display:flex;align-items:center;justify-content:space-between;gap:8px}header{margin-bottom:20px;font-weight:800;letter-spacing:1px}i{display:inline-block;width:21px;height:21px;border:5px solid #129b82;border-radius:50%;vertical-align:middle;margin-right:15px}i:after{content:'';display:block;width:11px;height:11px;border:5px solid #ff967a;border-radius:50%;margin:-5px 6px}section{background:white;border-radius:24px;padding:18px;margin:12px 0;box-shadow:0 4px 16px #163c3910}small,p{display:block;color:#567072;font-size:13px;line-height:1.5}p{margin:9px 0}h2{font-size:17px;margin:0 0 12px}strong{font-size:30px;letter-spacing:-1px;display:block}button,input,select{font:inherit;color:inherit;border:0;border-radius:14px;padding:12px;background:#edf4f2;min-width:0}button,summary{font-weight:650;cursor:pointer}button:active{transform:scale(.97)}.hero{background:radial-gradient(circle at 105% -20%,#2c8277 26%,transparent 26.4%),radial-gradient(circle at 105% -20%,#1d615e 40%,transparent 40.4%),#103f43;color:white}.hero small{color:#c3e9de}.hero button{background:#ffffff20}.hero strong{font-size:36px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}.person{background:#e2f8ef;padding:12px 5px;text-align:center;border-radius:18px}.person+div{background:#ffede5}.person b{display:block;font-size:clamp(16px,5vw,21px);margin:7px 0}.person button{background:#ffffffbd;font-size:13px;padding:11px 6px;width:94%}summary{font-size:14px;padding-top:13px}summary:after{content:'＋'}details[open] summary:after{content:'−'}.main{width:100%;background:#11695f;color:white;margin-top:12px}.bar{height:14px;border-radius:10px;background:#e6eeec;overflow:hidden;margin:12px 0}.bar div{height:100%;border-radius:10px;transition:width .4s}.tag{border-radius:30px;background:#d7f6e8;color:#18554c;padding:5px 9px;font-size:12px;letter-spacing:0}.line{border-top:1px solid #e5eeeb;margin-top:10px;padding-top:10px}.flat{background:none;text-align:left;flex:1;padding:6px;overflow-wrap:anywhere}.tabs button{flex:1;font-size:13px;padding:10px 3px}.active{background:#144749;color:white}nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(540px,100%);background:white;padding:10px 22px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -4px 24px #1233;border-radius:24px 24px 0 0}nav button{background:none;font-size:14px}nav button:nth-child(2){background:#a2f0cf;font-size:25px;border-radius:50%;width:52px;height:52px;padding:0}dialog{border:none;border-radius:24px;width:min(94%,440px);padding:20px;color:inherit;max-height:90dvh}dialog::backdrop{background:#072a32a8}label{display:block;font-size:14px;margin:12px 0}input,select{display:block;width:100%;margin-top:5px;font-size:16px}input[type=checkbox]{display:inline;width:20px;height:20px;vertical-align:middle}.warn{color:#ab422d}.win{animation:pop .45s}@keyframes pop{50%{transform:scale(1.05)}}[hidden]{display:none}
 .switch button{font-size:24px;padding:4px 16px;background:white}.switch b{text-transform:capitalize}button:disabled{opacity:.5}.switch{margin:12px 0}section{padding:15px;margin:10px 0;border-radius:20px}.review63{background:#ffeddc;text-align:left;width:100%;padding:12px 16px}.review63:after{content:'Vérifier ›';float:right;margin-top:-33px;font-size:13px}.groups summary{padding:14px 0;justify-content:start}.groups summary b{margin-left:auto}.groups details{border-bottom:1px solid #e6eeea}.person small{font-size:12px}.person button{margin-top:7px}.hero strong{font-size:31px}summary{cursor:pointer}body{padding-top:14px}header{margin-bottom:10px}.hero button{font-size:13px}#pace summary{font-size:13px}#forecast63 summary{padding-top:0}#logs summary{margin-top:12px;border-top:1px solid #e6eeea}</style>
-<header><span><i></i>EN COMMUN</span><span class=tag id=status>V6.3</span></header>
-<main id=app><section><h2>V6.3 · Ouverture</h2><p>Si ce message reste affiché, ouvre ce fichier dans Chrome avec JavaScript activé.</p></section></main>
+<header><span><i></i>EN COMMUN</span><span class=tag id=status>V6.3.1</span></header>
+<main id=app><section><h2>V6.3.1 · Ouverture</h2><p>Si ce message reste affiché, ouvre ce fichier dans Chrome avec JavaScript activé.</p></section></main>
 <nav><button onclick="go(meta.now);scrollTo(0,0)">⌂ Mon mois</button><button aria-label="Ajouter" onclick="menu()">＋</button><button onclick="settings()">⚙ Réglages</button></nav>
 <dialog id=box></dialog>
 <script>
 window.addEventListener('error',function(e){
  const card=document.createElement('section')
- card.textContent='V6.3 · Erreur JavaScript ligne '+e.lineno+' · '+String(e.message).split('#')[0].slice(0,100)
+ card.textContent='V6.3.1 · Erreur JavaScript ligne '+e.lineno+' · '+String(e.message).split('#')[0].slice(0,100)
  document.getElementById('app').prepend(card)
 })
 </script>
@@ -28,7 +28,7 @@ async function link(write=false,msg=''){
  if(write||!s){app.inert=true;document.querySelector('nav').inert=true;$('status').textContent=write?'Enregistrement…':'Connexion…'}
  let timeout,stage='01 · démarrage'
  const initial=!s
- if(initial)app.innerHTML='<section><h2>V6.3 · Lecture du compte</h2><p>Réponse Google attendue sous 20 secondes.</p></section>'
+ if(initial)app.innerHTML='<section><h2>V6.3.1 · Lecture du compte</h2><p>Réponse Google attendue sous 20 secondes.</p></section>'
  try{
  const controller=new AbortController()
  timeout=setTimeout(()=>controller.abort(),20000)
@@ -48,19 +48,34 @@ async function link(write=false,msg=''){
  if(r){
  const changed=r.v!==version||r.idx!==meta.idx||r.today!==meta.today||write||!s
  stage='06 · affichage'
- meta=r;s=r.s;version=r.v
+ if(changed){meta=r;s=r.s;version=r.v}
  s.waiting??=[];s.log??=[];meta.soon??=[]
  if(changed)render();if(r.warning)alert(r.warning)
 }
- app.inert=false;document.querySelector('nav').inert=false;$('status').textContent='✓ V6.3 · '+version+' ↻'
+ app.inert=false;document.querySelector('nav').inert=false;$('status').textContent='✓ V6.3.1 · '+version+' ↻'
  if(r&&r.conflict)alert('Le compte a changé sur un autre appareil. Ta saisie n’a pas été enregistrée. La dernière version est affichée.')
  }catch(e){
  busy=false
  $('status').textContent='Réessayer ↻'
  let detail=stage.startsWith('02')?'Google ne répond pas ou refuse la connexion.':stage.startsWith('03')?'Google a renvoyé une page au lieu des données.':String(e.message).split('#')[0].slice(0,180)
- app.innerHTML='<section><h2>V6.3 · '+esc(stage)+'</h2><p>'+esc(detail)+'</p><p>Touche Réessayer en haut pour relire le compte.</p></section>'
+ app.innerHTML='<section><h2>V6.3.1 · '+esc(stage)+'</h2><p>'+esc(detail)+'</p><p>Touche Réessayer en haut pour relire le compte.</p></section>'
  app.inert=false;s=null;version=0;document.querySelector('nav').inert=true
  }finally{clearTimeout(timeout)}
+}
+function findCorrection(){
+ if(meta.now!==0||meta.idx!==0)return null
+ const a=s.ops.filter(o=>o.trip==='BZH26-9'&&o.date==='2026-12-26'&&o.n===3846&&o.done&&o.t===1&&!o.who)
+ const b=s.ops.filter(o=>o.id==='CH010'&&o.core&&o.regular&&o.who===2&&o.t===1&&!o.done&&o.date==='2027-01-14'&&[3346,3398,3846].includes(o.n))
+ return a.length===1&&b.length===1?[a[0],b[0]]:null
+}
+function repairRows(){
+ const pair=findCorrection();if(!pair)return
+ const [a,b]=pair
+ show('Vérifier les deux lignes','<p>'+esc(a.label)+' · '+day(a.date)+'<br>'+money(a.n)+' → <b>'+money(160)+'</b> · reste pointée</p><p>'+esc(b.label)+' · '+day(b.date)+'<br>'+money(b.n)+' → <b>'+money(3846)+'</b> · montant habituel, non pointé. Les exceptions futures restent inchangées.</p><p>Solde estimé en hausse de '+money(3686)+'.</p>',()=>{
+ if(findCorrection()?.[0]!==a||findCorrection()?.[1]!==b)return
+ a.n=160;b.n=b.ref=3846;delete b.exceptions[0]
+ save('Correction · '+a.label+' à 1,60 € et '+b.label+' à 38,46 € non pointé')
+ })
 }
 function save(msg){box.close();link(true,msg)}
 const sum=f=>s.ops.reduce((a,o)=>a+f(o),0),signed=o=>o.t===2?o.n:-o.n,spent=()=>sum(o=>o.t===0?o.n:0),amounts=[0,0],balance=()=>s.base+sum(o=>o.done&&(!o.payer||o.refund)?signed(o):0)+amounts.reduce((a,n,i)=>a+(s.paid[i]?s.credited[i]:0),0);
@@ -97,6 +112,7 @@ ${idx===now&&last>now?'<button class=main onclick="go(meta.last)">Virements de '
 ${preview?'<p>Prévision après les opérations attendues et les courses restantes. Pointe ici uniquement les virements anticipés. Le calcul sera ajusté le 25.</p>':''}
 ${!preview&&s.carry?'<p>Report estimé · '+money(s.base)+'. '+(s.pending||0)+' opération(s) du mois précédent supposée(s) réglée(s). '+(s.missing||0)+' virement(s) non pointé(s) supposé(s) versé(s). Vérifie le solde réel.</p>':''}
 ${s.uncertain&&!archive?'<section class=warn><b>Virements provisoires</b><p>Un virement précédent reste à confirmer. Le calcul suppose les versements effectués et le budget courses consommé. Actualise le solde du mois en cours avant de verser.</p></section>':''}
+${findCorrection()?'<button class=main onclick="repairRows()">Vérifier les deux montants</button>':''}
 <section class=hero><div class=row><div><small>${archive?'Solde pointé':preview?'Projection':'Solde estimé'}</small><strong>${money(balance()+(idx===now?advance:0))}</strong></div><button onclick="sync()">Actualiser</button></div><small>${s.carry?'Report au':'Référence du'} ${s.asof} + pointages${idx===now&&advance?' · avances '+money(advance):''}</small></section>
 ${idx===now?alerts():''}
 <section><h2>${archive?'Virements du cycle':s.uncertain?'Estimation à confirmer':'Reste à verser'}</h2><div class=pair>${names.map((a,i)=>`<div class=person>${a}<b>${money(outstanding[i])}</b><small>Versé · ${money(s.credited[i])}</small><small>Prévu · ${money(amounts[i])}</small>${s.credited[i]>amounts[i]?'<small>Excédent '+money(s.credited[i]-amounts[i])+'</small>':''}<button onclick="transfer(${i})">${outstanding[i]?(s.paid[i]?'Compléter':'Pointer'):'✓ Versé'}</button></div>`).join('')}</div>
