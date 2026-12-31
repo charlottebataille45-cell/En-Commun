@@ -29,6 +29,7 @@
 .symbol{width:34px;height:34px}
 .symbol svg{width:19px;height:19px}
 @media(max-width:370px){.movement .symbol{display:none}.tabs button{font-size:12px}.day .movement{padding:12px 9px}.movement{font-size:14px}.pill{font-size:11px}}
+.hero .proj{width:100%;margin:0;padding:12px 0 0;border-radius:0;background:transparent;color:white;font-size:14px;text-align:left}.proj strong{color:var(--l);white-space:nowrap}button.item span{min-width:0}
 </style></head>
 <body><main id="root"></main><dialog id="pop" aria-labelledby="titre"></dialog><div id="wait" hidden><b>Synchronisation…</b></div>
 <script>
@@ -119,9 +120,90 @@ function bankItem(f){
  const name=f[0]+(!o&&f[5]?' · '+who(f[5]):'');
  return movement(name,cents(f[1]),o?(isScheduled(o)?'repeat':f[1]>0?'in':'out'):'pay',tags,()=>flux(f))
 }
+function projections(){
+ modal('Fin de cycle',()=>'<p>Les trois estimations incluent les opérations en attente et les courses restant à dépenser. Les avances pour le cycle suivant sont réservées.</p>'+
+ line('Sans nouveau virement',money(b.sansVirement))+
+ d.noms.map((n,i)=>line(n+' · encore prévu au départ',money(b.restant[i]))).join('')+
+ line('Avec les virements initiaux',money(b.prevue))+
+ line('Après versement des restes dus',money(b.fin))+
+ '<p>Les versements déjà reçus sont comptés une seule fois. Un trop-versé reste sur le compte.</p>'+
+ d.noms.map((n,i)=>line(n+' · contribution initiale',money(b.reference[i]))+line(n+' · contribution actualisée',money(b.cible[i]))).join('')+alertReg())
+}
+function alertReg(){
+ const due=(d.decomptes||[]).filter(e=>e.cycle<=d.suivant)
+ return due.map(e=>btn('Décompte · '+esc(e.nom)+'<small>'+date(e.date)+' · montant inconnu, exclu des calculs</small>',()=>regForm(e),'soft')).join('')
+}
+function notices(){
+ const end=(d.series||[]).filter(c=>c[6]&&c[6]>=d.cycle&&c[6]<=d.suivant&&c[7]==='Actif')
+ return alertReg()+(end.length?btn('Fin de série · '+end.map(c=>esc(c[0])).join(', ')+' ›',seriesMenu,'soft'):'')
+}
+const serieTypes=['Série','Échéance unique','Tarif','État série','Décompte']
+const sens=v=>'<label>Sur le compte<select name="sens"><option>Débit</option><option '+(v>0?'selected':'')+'>Crédit</option></select></label>'
+function actSerie(a,back){
+ if(pending)return retry()
+ preview({mode:'simulation',id:crypto.randomUUID(),revision:d.revision,action:a},back)
+}
+function newSeries(c=null,values=null){
+ if(!d.series)return error('Mets à jour le déploiement Apps Script pour gérer les séries.')
+ if(pending)return retry()
+ modal(c?'Renouveler la série':'Charge récurrente',()=>
+ field('Libellé','libelle',c?.[0]||'')+amount(c?Math.abs(cents(c[1])):null,'Montant par échéance')+sens(c?.[1])+
+ '<label>Fréquence<select name="pas">'+[[1,'Chaque mois'],[2,'Tous les deux mois'],[3,'Chaque trimestre'],[6,'Chaque semestre'],[12,'Chaque année']].map(([n,l])=>'<option value="'+n+'" '+(n===c?.[4]?'selected':'')+'>'+l+'</option>').join('')+'</select></label>'+
+ field('Première échéance','premiere','','date')+field('Dernière échéance incluse','derniere','','date','')+
+ '<small>Sans date de fin, la série continue. Les prélèvements du 29 au 31 passent au dernier jour des mois courts.</small>'+
+ select('Répartition','qui',c?.[3]||'Commun',true)+field('Catégorie','categorie',c?.[8]||'','text','list="cats"')+
+ '<datalist id="cats">'+(d.categories||[]).map(t=>'<option value="'+esc(t)+'"></option>').join('')+'</datalist>'+
+ field('Décompte à montant inconnu (facultatif)','decompte','','date','')+
+ '<small>Un rappel sera affiché dès le cycle précédent. Aucun débit avant indication du montant.</small>',v=>{
+ const a={type:'Série',...v,pas:Number(v.pas),centimes:parse(v.centimes)}
+ actSerie(a,()=>newSeries(c,v))
+ },'Vérifier l’échéancier')
+ if(values)for(const el of pop.querySelectorAll('input,select'))if(values[el.name]!=null)el.value=values[el.name]
+}
+function planView(p){
+ if(!p)return ''
+ return '<h3>'+esc(p.nom)+'</h3>'+p.liste.map(([cycle,t,n,w])=>line((t?date(t):cycle)+' · '+who(w),money(n))).join('')+
+ (p.liste.length?'<details><summary>Part de chacun par échéance</summary><small>Estimation par ligne avant arrondi global du cycle.</small>'+p.liste.map(([cycle,t,n,w,a,b])=>line(t?date(t):cycle,d.noms[0]+' '+money(a)+' · '+d.noms[1]+' '+money(b))).join('')+'</details>':'')+
+ line('Total · '+p.liste.length+' échéance(s)',money(p.total))+(p.partiel?'<small>Aperçu limité aux prochaines échéances.</small>':'')+(p.exceptions?'<p>'+p.exceptions+' exception(s) programmée(s). Elles restent prioritaires.</p>':'')
+}
+function seriesMenu(){
+ if(!d.series)return error('Déploiement Apps Script à mettre à jour.')
+ modal('Charges et recettes',()=>btn('＋ Nouvelle série',()=>newSeries(),'primary')+
+ (d.decomptes||[]).map(e=>btn('Décompte · '+esc(e.nom)+'<small>'+date(e.date)+' · à préciser</small>',()=>regForm(e),'soft')).join('')+
+ d.series.slice().sort((x,y)=>x[0].localeCompare(y[0],'fr')).map(c=>btn('<span>'+esc(c[0])+'<small>'+esc(c[6]&&c[6]<d.cycle?'Terminée':c[7])+(c[6]?' · fin '+month(c[6]):'')+'</small></span><b>'+money(cents(c[1]))+'</b> ›',()=>seriesDetail(c),'item')).join(''))
+}
+async function seriesDetail(c){
+ try{
+ const x=await request({mode:'calendrier',cible:c[10]})
+ if(!pop.open)return
+ if(x.erreur)return error(x.erreur)
+ if(x.revision!==d.revision)return error('Le compte a changé. Ferme et actualise avant de continuer.')
+ const active=c[7]==='Actif',ended=c[7]==='Résilié'||c[7]==='Dernière échéance'||c[6]&&c[6]<=d.cycle
+ const state=etat=>actSerie({type:'État série',cible:c[10],etat,libelle:c[0]},()=>seriesDetail(c))
+ modal('Échéancier',()=>planView(x.plan)+'<p>Les changements concernent les prochains cycles. Pour ce cycle, ouvre la ligne dans Opérations.</p>'+
+ (ended?'':(active?btn('Modifier une échéance',()=>tarif(c,true),'soft')+btn('Modifier le tarif futur',()=>tarif(c,false),'soft')+btn('Suspendre',()=>state('Suspendu'),'soft'):btn('Réactiver',()=>state('Actif'),'soft'))+btn('Résilier',()=>state('Résilié'),'wide bad'))+
+ (c[6]||ended?btn('Renouveler',()=>newSeries(c),'soft'):'')+btn('Toutes les séries',seriesMenu,'plain'))
+ }catch{error('Impossible de charger l’échéancier. Réessaie.')}
+}
+function tarif(c,one,v=null){
+ const type=one?'Échéance unique':'Tarif'
+ modal(c[0],()=>line('Tarif actuel',money(cents(c[1])))+(one?field('Cycle à modifier','effet',v?.effet||[d.suivant,c[5]].sort().pop(),'month','required min="'+d.suivant+'"'):'<p>À partir du prochain cycle. Les exceptions restent prioritaires.</p>')+
+ amount(v?parse(v.centimes):Math.abs(cents(c[1])),'Nouveau montant')+sens(v?v.sens==='Crédit'?1:-1:c[1]),values=>actSerie({type,...values,cible:c[10],libelle:c[0],centimes:parse(values.centimes)},()=>tarif(c,one,values)))
+}
+function regForm(e,v=null){
+ modal('Décompte',()=>line(e.nom,date(e.date))+'<p>À renseigner une fois le montant connu. Un montant nul clôt le rappel. Une échéance passée sera affectée au cycle ouvert.</p>'+amount(v?parse(v.centimes):null)+sens(v?.sens==='Crédit'?1:-1),values=>actSerie({type:'Décompte',...values,cible:e.id,libelle:e.nom,centimes:parse(values.centimes)},()=>regForm(e,values)))
+}
+function seriePreview(a,x){
+ const p=x.plan
+ return '<h3>'+esc(a.type)+' · '+esc(a.libelle)+'</h3>'+(a.etat?line('Nouvel état',a.etat):'')+(a.effet?line('Cycle',month(a.effet)):'')+(a.centimes!=null?line(a.sens,money(a.centimes)):'')+
+ (a.decompte?line('Décompte à préciser',date(a.decompte)):'')+
+ (a.type==='État série'?'<p>Les opérations du cycle ouvert et les décomptes restent en place.</p>':'')+planView(p)+
+ (a.type==='Série'&&p?.liste.some(l=>l[0]===d.cycle)?'<p>La première échéance sera ajoutée au cycle ouvert. Vérifie qu’elle n’a pas déjà été saisie.</p>':'')
+}
+
 function home(){
  let n=budget(),left=b.courses,w=waiting();
- return '<section class="hero"><div class="row"><small>Solde bancaire pointé</small><span class="tag">'+month(d.cycle)+'</span></div><h1>'+money(b.banque)+'</h1><div class="row"><small>Fin de cycle prévue</small><strong>'+money(b.fin)+'</strong></div></section><h2>Nos virements</h2><div class="grid">'+d.noms.map((name,i)=>btn('<div class="row"><i>'+esc(name[0])+'</i> ›</div>'+esc(name)+'<small>'+(b.credit[i]?'Trop versé':b.du[i]?'Reste à verser':'À jour ✓')+'</small><strong>'+money(b.credit[i]||b.du[i])+'</strong>',()=>contribution(i),'person')).join('')+'</div>'+
+ return '<section class="hero"><div class="row"><small>Solde bancaire pointé</small><span class="tag">'+month(d.cycle)+'</span></div><h1>'+money(b.banque)+'</h1>'+(b.prevue!=null?btn('<span>Fin avec virements initiaux</span><strong>'+money(b.prevue)+' ›</strong>',projections,'row proj'):'<div class="row">Fin après versements '+money(b.fin)+'</div>')+'</section>'+notices()+'<h2>Nos virements</h2><div class="grid">'+d.noms.map((name,i)=>btn('<div class="row"><i>'+esc(name[0])+'</i> ›</div>'+esc(name)+'<small>'+(b.credit[i]?'Trop versé':b.du[i]?'Reste à verser':'À jour ✓')+'</small><strong>'+money(b.credit[i]||b.du[i])+'</strong>',()=>contribution(i),'person')).join('')+'</div>'+
  btn('<div class="row"><span>'+icon('cart')+' Courses</span><strong class="'+(left<0?'bad':'good')+'">'+money(left)+'</strong></div><div class="bar"><div style="width:'+Math.max(0,Math.min(100,n?(n-left)*100/n:100))+'%;'+(left<0?'background:#be4939':'')+'"></div></div><small>'+money(n-left)+' utilisés sur '+money(n)+' ›</small>',()=>go('Opérations','Courses'),'card pad')+
  '<div class="row"><h3>À suivre · '+w.length+'</h3>'+btn('Tout voir ›',()=>go('Opérations',w.some(upcoming)?(w.every(upcoming)?'À venir':'Toutes'):'En attente'),'plain')+'</div><div class="card">'+(w.slice(0,3).map(o=>item(o,true)).join('')||'<div class="item">Tout est réglé ✓</div>')+'</div>'+btn('Ouvrir le cycle de '+month(d.suivant),()=>edit('Ouvrir'),'soft')
 }
@@ -164,11 +246,11 @@ function render(msg=''){
  root.innerHTML='<header><div class="row"><div class="logo">'+icon('logo')+'</div><div><h3>'+esc(d.nom)+'</h3>'+(profil()?'<small class="profil">Profil · '+esc(profil())+'</small>':'')+btn((offline?'Hors ligne':'↻ Actualisé à '+new Date(updated).toLocaleTimeString('fr',{hour:'2-digit',minute:'2-digit'})),refresh,'','Actualiser').replace('<button','<button id="status"')+'</div></div>'+btn(icon('settings'),settings,'','Réglages')+'</header><div id="note" role="status">'+esc(msg)+'</div>'+(pending?btn('Enregistrement en attente · Vérifier',retry,'soft'):'')+(page==='Accueil'?home():ledger())+'<nav>'+btn(icon('home')+'Accueil',()=>go('Accueil'),page==='Accueil'?'good':'')+btn(icon('plus'),add,'add','Ajouter')+btn(icon('list')+'Opérations',()=>go('Opérations'),page==='Opérations'?'good':'')+'</nav>';base=actions.length
 }
 function settings(){
- modal('Réglages',()=>(profil()?line('Profil connecté',profil()):'<p>Profil indisponible. Vérifie la version du déploiement Apps Script.</p>')+btn('Budget courses · '+money(budget()),()=>edit('Budget'),'soft')+btn('Ouvrir '+month(d.suivant),()=>edit('Ouvrir'),'soft')+'<p>Les charges récurrentes et les règles de partage se modifient dans le classeur.</p>'+btn('Actualiser les données',()=>{pop.close();refresh()},'soft')+btn('Copier mon lien privé',async()=>{try{await navigator.clipboard.writeText(location.href);error('Lien copié. Garde-le confidentiel.')}catch{error('Copie l’adresse complète depuis ton navigateur.')}},'soft')+'<small>Ce lien donne accès au compte. Chaque titulaire utilise sa propre clé.</small>'+btn('Quitter le compte',()=>location.replace(location.href.split('#')[0]+'#'),'wide bad'))
+ modal('Réglages',()=>(profil()?line('Profil connecté',profil()):'<p>Profil indisponible. Vérifie la version du déploiement Apps Script.</p>')+btn('Budget courses · '+money(budget()),()=>edit('Budget'),'soft')+btn('Ouvrir '+month(d.suivant),()=>edit('Ouvrir'),'soft')+btn('Charges et échéanciers',seriesMenu,'soft')+btn('Actualiser les données',()=>{pop.close();refresh()},'soft')+btn('Copier mon lien privé',async()=>{try{await navigator.clipboard.writeText(location.href);error('Lien copié. Garde-le confidentiel.')}catch{error('Copie l’adresse complète depuis ton navigateur.')}},'soft')+'<small>Ce lien donne accès au compte. Chaque titulaire utilise sa propre clé.</small>'+btn('Quitter le compte',()=>location.replace(location.href.split('#')[0]+'#'),'wide bad'))
 }
 function add(){
  if(pending)return retry();
- modal('Ajouter',()=>'<div class="grid">'+[['Courses','cart'],['Dépense','out'],['Personnel','person'],['Recette','in'],['Versement','pay'],['Retour personnel','in'],['Avance','time'],['Retour courses','cart']].map(([t,k])=>btn(icon(k)+({Personnel:'Achat perso',Avance:'Avance prochain cycle','Retour personnel':'Rembourser le compte'}[t]||t),()=>edit(t),'tile')).join('')+'</div>')
+ modal('Ajouter',()=>btn('＋ Charge récurrente',()=>newSeries(),'soft')+'<div class="grid">'+[['Courses','cart'],['Dépense','out'],['Personnel','person'],['Recette','in'],['Versement','pay'],['Retour personnel','in'],['Avance','time'],['Retour courses','cart']].map(([t,k])=>btn(icon(k)+({Personnel:'Achat perso',Avance:'Avance prochain cycle','Retour personnel':'Rembourser le compte'}[t]||t),()=>edit(t),'tile')).join('')+'</div>')
 }
 function operation(o){
  const fs=linked(o),r=rest(o);
@@ -226,7 +308,7 @@ function conflict(x,r){
  const old=d,op=old.operations.find(o=>o[13]===(r.action.cible||r.action.liens?.[0]?.id));
  accept(x.data);clearPending();render();
  const now=op&&d.operations.find(o=>o[13]===op[13]);
- modal('Le compte a changé',()=>'<p>Ta saisie n’a pas été appliquée. Compare avant de recommencer.</p>'+summary(r.action)+line('Solde précédent',money(old.bilan.banque))+line('Solde actuel',money(b.banque))+(op?line('Avant',op[0]+' · '+money(cents(op[1]))+' '+date(op[5]))+line('Maintenant',now?now[0]+' · '+money(cents(now[1]))+' '+date(now[5]):'Retirée'):'')+(old.cycle===d.cycle&&!op&&!r.action.cible&&r.action.type!=='Ouvrir'?btn('Revoir ma saisie',()=>edit(r.action.type,null,null,r.action),'soft'):'')+btn('Consulter les opérations',()=>go('Opérations'),'primary'))
+ modal('Le compte a changé',()=>'<p>Ta saisie n’a pas été appliquée. Compare avant de recommencer.</p>'+summary(r.action)+line('Solde précédent',money(old.bilan.banque))+line('Solde actuel',money(b.banque))+(op?line('Avant',op[0]+' · '+money(cents(op[1]))+' '+date(op[5]))+line('Maintenant',now?now[0]+' · '+money(cents(now[1]))+' '+date(now[5]):'Retirée'):'')+(r.action.type==='Série'&&old.cycle===d.cycle?btn('Revoir ma série',()=>newSeries(null,{...r.action,centimes:num(r.action.centimes)}),'soft'):'')+(old.cycle===d.cycle&&!op&&!r.action.cible&&r.action.type!=='Ouvrir'&&!serieTypes.includes(r.action.type)?btn('Revoir ma saisie',()=>edit(r.action.type,null,null,r.action),'soft'):'')+btn('Consulter les opérations',()=>go('Opérations'),'primary'))
 }
 async function preview(r,back){
  try{
@@ -234,7 +316,7 @@ async function preview(r,back){
  if(x.conflit)return conflict(x,r);
  if(x.dejaValide)return done(x);
  const a=x.avant,z=x.apres,delta=(l,u,v)=>line(l,money(u)+' → '+money(v));
- modal('Avant validation',()=>summary(r.action)+'<p>'+month(a.cycle)+(a.cycle!==z.cycle?' → '+month(z.cycle):'')+'</p>'+delta('Solde pointé',a.banque,z.banque)+delta('Fin prévue',a.fin,z.fin)+delta('Courses disponibles',a.courses,z.courses)+d.noms.map((name,i)=>delta(name+' · reste net',a.ecart[i],z.ecart[i])).join('')+'<p>Un reste négatif correspond à un trop-versé.</p>'+btn(r.action.type==='Ouvrir'?'Clôturer et ouvrir '+month(z.cycle):'Confirmer',()=>commit({...r,mode:'validation',token:x.token}),'primary')+btn('Modifier',back,'soft'))
+ modal('Avant validation',()=>(serieTypes.includes(r.action.type)?seriePreview(r.action,x):summary(r.action))+'<p>'+month(a.cycle)+(a.cycle!==z.cycle?' → '+month(z.cycle):'')+'</p>'+delta('Solde pointé',a.banque,z.banque)+(a.prevue!=null&&z.prevue!=null?delta('Avec virements initiaux',a.prevue,z.prevue):'')+delta('Après régularisation',a.fin,z.fin)+delta('Courses disponibles',a.courses,z.courses)+d.noms.map((name,i)=>delta(name+' · reste net',a.ecart[i],z.ecart[i])).join('')+'<p>Un reste négatif correspond à un trop-versé.</p>'+btn(r.action.type==='Ouvrir'?'Clôturer et ouvrir '+month(z.cycle):'Confirmer',()=>commit({...r,mode:'validation',token:x.token}),'primary')+btn('Modifier',back,'soft'))
  }catch{error('Simulation indisponible. Ta saisie reste ici, réessaie.')}
 }
 function done(x){const open=pending?.action.type==='Ouvrir';accept(x.data);clearPending();pop.close();render(open?'Cycle ouvert. Ajoute maintenant ton virement.':'Enregistrement confirmé ✓');scrollTo(0,0)}
