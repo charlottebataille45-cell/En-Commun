@@ -31,35 +31,50 @@
 @media(max-width:370px){.movement .symbol{display:none}.tabs button{font-size:12px}.day .movement{padding:12px 9px}.movement{font-size:14px}.pill{font-size:11px}}
 .hero .proj{width:100%;margin:0;padding:12px 0 0;border-radius:0;background:transparent;color:white;font-size:14px;text-align:left}.proj strong{color:var(--l);white-space:nowrap}button.item span{min-width:0}
 
-/* Contribution : résumé, postes dépliables et action accessible sans tout parcourir. */
+/* Contribution seulement : en-tête et action fixes, contenu central défilant. */
+#pop[open]:has(>form>.contrib-scroll){display:flex;flex-direction:column;width:min(100%,540px);max-width:100%;height:92vh;height:92dvh;max-height:92vh;max-height:92dvh;min-width:0;padding:16px 16px 0;overflow:hidden}
+#pop[open]:has(>form>.contrib-scroll)>.row{flex:none;min-width:0;margin:0;padding:0 0 8px;border-bottom:1px solid #e6ede8}
+#pop[open]:has(>form>.contrib-scroll)>.row h2{flex:1;min-width:0;overflow-wrap:anywhere}
+#pop[open]:has(>form>.contrib-scroll)>.row button{flex:none;min-width:44px;min-height:44px}
+#pop[open]:has(>form>.contrib-scroll)>form{display:flex;flex-direction:column;flex:1 1 0;min-height:0;min-width:0;max-width:100%;overflow:hidden;margin:0}
+.contrib-scroll{flex:1 1 0;min-height:0;min-width:0;width:100%;max-width:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:12px 1px 8px}
 .contrib-cycle{margin:0 0 12px;color:var(--m);font-size:13px;text-transform:capitalize}
-.contrib-hero{background:var(--g);color:white;border-radius:20px;padding:17px;margin:0 0 18px}
+.contrib-hero{background:var(--g);color:white;border-radius:20px;padding:17px;margin:0 0 18px;min-width:0;max-width:100%}
 .contrib-hero small{color:#d8eee5}
-.contrib-hero h3{font-size:30px;letter-spacing:-.7px;margin:3px 0 12px;font-variant-numeric:tabular-nums}
-.contrib-hero .line{border-color:#ffffff30;padding:7px 0}
+.contrib-hero h3{font-size:30px;letter-spacing:-.7px;margin:3px 0 12px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.contrib-hero .line{border-color:#ffffff30;padding:7px 0;align-items:flex-start}
 .contrib-hero .line:last-child{border:0;padding-bottom:0}
 .contrib-hero .row:first-child{margin-bottom:0}
-.contrib-section{margin:18px 0}
-.contrib-section h3{font-size:15px;margin-bottom:8px}
-.contrib-group{border-bottom:1px solid #e6ede8}
-.contrib-group summary,.contrib-group-static{margin:0;min-height:44px;padding:11px 0;display:grid;grid-template-columns:minmax(0,1fr) auto 16px;align-items:center;gap:8px;color:inherit;font-weight:600;list-style:none;font-size:14px}
+.contrib-hero .line span,.contrib-scroll>.line span{flex:1;min-width:0;overflow-wrap:anywhere}
+.contrib-hero .line b,.contrib-scroll>.line b{flex:0 1 auto;min-width:0;max-width:46%;overflow-wrap:anywhere;text-align:right}
+.contrib-section{margin:18px 0;min-width:0;max-width:100%}
+.contrib-section h3{font-size:15px;margin-bottom:8px;overflow-wrap:anywhere}
+.contrib-group{border-bottom:1px solid #e6ede8;min-width:0;max-width:100%}
+/* Le summary reste un bloc : certains navigateurs gèrent mal sa grille native. */
+.contrib-group summary,.contrib-group-static{display:block;width:100%;max-width:100%;min-height:44px;margin:0;padding:10px 0;color:inherit;font-weight:600;list-style:none;font-size:14px}
 .contrib-group summary::-webkit-details-marker{display:none}
-.contrib-group summary:before{content:none}
-.contrib-group summary:after{content:'›';font-size:22px;line-height:1;color:var(--m);text-align:center;transition:transform .15s}
-.contrib-group[open] summary:after{transform:rotate(90deg)}
-.contrib-group summary:focus-visible{outline:2px solid var(--g);outline-offset:2px;border-radius:5px}
-.contrib-group b,.contrib-subtotal b{white-space:nowrap;font-variant-numeric:tabular-nums}
-.contrib-group summary small{font-weight:400;font-size:12px}
-.contrib-detail{background:#f3f6f1;border-radius:12px;padding:2px 11px;margin:2px 0 10px}
-.contrib-detail .line{display:flex;align-items:flex-start;gap:9px;padding:11px 0}
-.contrib-detail .line span{flex:1;min-width:0}
+.contrib-group summary::marker{content:''}
+.contrib-group summary::before,.contrib-group summary::after{content:none;display:none}
+.contrib-group-row{display:flex;align-items:center;gap:8px;width:100%;max-width:100%;min-width:0;text-align:left}
+.contrib-group-label{flex:1 1 0;min-width:0;overflow-wrap:anywhere;text-align:left}
+.contrib-group-row b{flex:0 1 auto;min-width:0;max-width:46%;text-align:right;white-space:normal;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.contrib-chevron{flex:0 0 12px;font-size:21px;line-height:1;color:var(--m);text-align:center;transition:transform .15s}
+.contrib-group[open] .contrib-chevron{transform:rotate(90deg)}
+.contrib-group summary:focus-visible{outline:2px solid var(--g);outline-offset:-2px;border-radius:5px}
+.contrib-group-label small{font-weight:400;font-size:12px}
+.contrib-detail{background:#f3f6f1;border-radius:12px;padding:2px 10px;margin:2px 0 10px;min-width:0;max-width:100%}
+.contrib-detail .line{display:flex;align-items:flex-start;gap:8px;padding:10px 0;margin:0;min-width:0}
+.contrib-detail .line span{flex:1 1 0;min-width:0;overflow-wrap:anywhere}
+.contrib-detail .line b{flex:0 1 auto;min-width:0;max-width:43%;white-space:normal;overflow-wrap:anywhere;text-align:right}
 .contrib-detail .line:last-child{border:0}
-.contrib-detail small{font-size:12px;line-height:1.45;margin-top:3px}
-.contrib-subtotal{background:#e5f2e9;border-radius:12px;padding:11px 12px;margin:9px 0 0;font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700}
+.contrib-detail small{font-size:12px;line-height:1.45;margin-top:3px;overflow-wrap:anywhere}
+.contrib-subtotal{background:#e5f2e9;border-radius:12px;padding:11px 12px;margin:9px 0 0;font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;min-width:0;max-width:100%}
+.contrib-subtotal span{flex:1 1 0;min-width:0;overflow-wrap:anywhere}
+.contrib-subtotal b{flex:0 1 auto;min-width:0;max-width:46%;white-space:normal;overflow-wrap:anywhere;text-align:right;font-variant-numeric:tabular-nums}
 .contrib-note{font-size:12px;margin:9px 0;color:var(--m)}
-.contrib-action{position:sticky;bottom:0;z-index:2;background:white;padding:10px 0 2px;box-shadow:0 -7px 12px #fff;margin-top:12px}
-.contrib-action .primary{margin:0}
-@media(max-width:365px){.contrib-group summary,.contrib-group-static{font-size:13px;gap:5px}.contrib-subtotal{font-size:13px}.contrib-hero h3{font-size:27px}}
+.contrib-action{flex:none;min-width:0;background:white;padding:10px 0 calc(12px + env(safe-area-inset-bottom));border-top:1px solid #e6ede8}
+.contrib-action .primary{display:block;width:100%;max-width:100%;margin:0;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:365px){#pop[open]:has(>form>.contrib-scroll){padding-inline:12px}.contrib-group summary,.contrib-group-static{font-size:13px}.contrib-group-row{gap:5px}.contrib-subtotal{font-size:13px;padding:10px}.contrib-hero h3{font-size:27px}.contrib-hero{padding:14px}}
 </style></head>
 <body><main id="root"></main><dialog id="pop" aria-labelledby="titre"></dialog><div id="wait" hidden><b>Synchronisation…</b></div>
 <script>
@@ -290,8 +305,8 @@ function contributionDetail(r,i){
 }
 function contributionGroup(title,rows,i,signed=false){
  const visible=rows.filter(r=>r.amount!==0),n=rows.reduce((a,r)=>a+r.amount,0);
- const head='<span>'+esc(title)+(visible.length?'<small>'+visible.length+' élément'+(visible.length>1?'s':'')+'</small>':'')+'</span><b class="'+(n<0?'good':'')+'">'+esc(contributionMoney(n,signed))+'</b>';
- if(!visible.length)return '<div class="contrib-group"><div class="contrib-group-static">'+head+'<span></span></div></div>';
+ const head='<span class="contrib-group-row"><span class="contrib-group-label">'+esc(title)+(visible.length?'<small>'+visible.length+' élément'+(visible.length>1?'s':'')+'</small>':'')+'</span><b class="'+(n<0?'good':'')+'">'+esc(contributionMoney(n,signed))+'</b><span class="contrib-chevron" aria-hidden="true">'+(visible.length?'›':'')+'</span></span>';
+ if(!visible.length)return '<div class="contrib-group"><div class="contrib-group-static">'+head+'</div></div>';
  return '<details class="contrib-group"><summary>'+head+'</summary><div class="contrib-detail">'+visible.map(r=>contributionDetail(r,i)).join('')+'</div></details>';
 }
 function contribution(i){
@@ -301,7 +316,7 @@ function contribution(i){
  const subtotal=(title,n,signed=false)=>'<div class="contrib-subtotal"><span>'+esc(title)+'</span><b>'+esc(contributionMoney(n,signed))+'</b></div>';
  const section=(title,body)=>'<section class="contrib-section"><h3>'+esc(title)+'</h3>'+body+'</section>';
  const title=b.credit[i]?'Trop versé':b.du[i]?'Reste à verser':'À jour';
- modal(d.noms[i],()=>'<p class="contrib-cycle">Cycle de '+esc(month(d.cycle))+'</p>'+
+ modal(d.noms[i],()=>'<div class="contrib-scroll"><p class="contrib-cycle">Cycle de '+esc(month(d.cycle))+'</p>'+
  '<div class="contrib-hero"><small>'+title+'</small><h3>'+esc(money(b.credit[i]||b.du[i]))+'</h3>'+
  line('Contribution totale',money(b.cible[i]))+line('Déjà versé',money(b.paid[i]))+line('Compensations (avances déduites)',money(b.comp[i]))+'</div>'+
  (valid?section('Budget courant du cycle',
@@ -317,7 +332,7 @@ function contribution(i){
  '<p class="contrib-note">'+(totalOk?'Classement automatique indisponible : les lignes originales du calcul sont conservées.':'Le détail transmis ne correspond pas à la contribution. Le total affiché provient de l’API.')+'</p>'+
  contributionGroup('Détail transmis par l’API',g.inconnues,i,true)+subtotal('Contribution totale',b.cible[i]))+
  (b.avance[i]?line('Avance réservée au prochain cycle',money(b.avance[i]))+'<p class="contrib-note">Cette somme finance le cycle suivant, pas le cycle affiché.</p>':'')+
- '<div class="contrib-action">'+btn('Enregistrer un virement',()=>edit('Versement',null,i),'primary')+'</div>')
+ '</div><div class="contrib-action">'+btn('Enregistrer un virement',()=>edit('Versement',null,i),'primary')+'</div>')
 }
 function ledger(){
  const futureCount=d.operations.filter(upcoming).length;
