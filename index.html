@@ -75,6 +75,36 @@
 .contrib-action{flex:none;min-width:0;background:white;padding:10px 0 calc(12px + env(safe-area-inset-bottom));border-top:1px solid #e6ede8}
 .contrib-action .primary{display:block;width:100%;max-width:100%;margin:0;white-space:normal;overflow-wrap:anywhere}
 @media(max-width:365px){#pop[open]:has(>form>.contrib-scroll){padding-inline:12px}.contrib-group summary,.contrib-group-static{font-size:13px}.contrib-group-row{gap:5px}.contrib-subtotal{font-size:13px;padding:10px}.contrib-hero h3{font-size:27px}.contrib-hero{padding:14px}}
+
+/* Formulaire de versement : mise en page et contrôles réservés à cette fenêtre. */
+#pop[open]:has(>form>.pay-scroll){display:flex;flex-direction:column;width:min(100%,540px);max-width:100%;height:92vh;height:92dvh;max-height:92vh;max-height:92dvh;min-width:0;padding:16px 16px 0;overflow:hidden}
+#pop[open]:has(>form>.pay-scroll)>.row{flex:none;min-width:0;margin:0;padding:0 0 8px;border-bottom:1px solid #e6ede8}
+#pop[open]:has(>form>.pay-scroll)>.row h2{flex:1;min-width:0;overflow-wrap:anywhere}
+#pop[open]:has(>form>.pay-scroll)>.row button{flex:none;min-width:44px;min-height:44px}
+#pop[open]:has(>form>.pay-scroll)>form{display:flex;flex-direction:column;flex:1 1 0;min-height:0;min-width:0;max-width:100%;overflow:hidden;margin:0}
+#pop[open]:has(>form>.pay-scroll)>form>.primary{flex:none;width:100%;margin:8px 0 calc(12px + env(safe-area-inset-bottom));white-space:normal;overflow-wrap:anywhere}
+#pop[open]:has(>form>.pay-scroll)>form>#err{flex:none}
+.pay-scroll{flex:1 1 0;min-height:0;min-width:0;width:100%;max-width:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:12px 1px 5px}
+.pay-scroll [hidden]{display:none!important}
+.pay-cycle{font-size:13px;margin:0 0 12px;text-transform:capitalize}
+.pay-overview{padding:14px 15px;background:#e5f2e9;border-radius:17px;min-width:0;margin-bottom:17px}
+.pay-overview h3{font-size:27px;font-variant-numeric:tabular-nums;letter-spacing:-.7px;overflow-wrap:anywhere;margin:2px 0 7px}
+.pay-overview .line{padding:5px 0;border:0;margin:0;align-items:flex-start;font-size:13px}
+.pay-overview .line span{flex:1;min-width:0;overflow-wrap:anywhere}
+.pay-overview .line b{flex:0 1 auto;min-width:0;max-width:45%;overflow-wrap:anywhere;text-align:right}
+.pay-impact,.pay-warning,.pay-choice{border-radius:13px;padding:12px;font-size:14px;margin:10px 0;overflow-wrap:anywhere}
+.pay-impact{background:#e5f2e9;color:#125f4d}
+.pay-impact.warn,.pay-warning{background:#fff2df;color:#865006}
+.pay-warning p,.pay-choice p{margin:5px 0 9px;color:inherit;font-size:13px}
+.pay-warning strong{font-size:14px;letter-spacing:0}
+.pay-warning label,.pay-choice label{display:flex;align-items:flex-start;gap:9px;margin:9px 0 0;font-size:14px;line-height:1.4;color:inherit}
+.pay-warning input[type=checkbox],.pay-choice input[type=checkbox]{flex:none;margin:1px 0 0}
+.pay-choice{background:#f1f6f2;color:#163d34}
+.pay-choice label{margin:0}
+.pay-fill{display:block;width:100%;text-align:left;padding:8px 0;color:var(--g);background:none;min-height:44px;white-space:normal;overflow-wrap:anywhere;font-size:13px}
+.pay-scroll>label{margin-top:13px;margin-bottom:10px}
+.pay-scroll .pay-fill{margin-top:-6px}
+@media(max-width:365px){#pop[open]:has(>form>.pay-scroll){padding-inline:12px}.pay-overview{padding:13px}.pay-overview h3{font-size:25px}}
 </style></head>
 <body><main id="root"></main><dialog id="pop" aria-labelledby="titre"></dialog><div id="wait" hidden><b>Synchronisation…</b></div>
 <script>
@@ -393,8 +423,101 @@ function day(k='date',l='Date',v=d.jour,req=true){return field(l,k,v,'date',(req
 function parse(v){
  const s=v.trim().replace(',','.');if(!/^-?\d+(\.\d{1,2})?$/.test(s))throw Error('Indique un montant avec deux décimales au maximum.');return cents(s)
 }
+// État indicatif du versement. L'API reste seule responsable de la simulation et de la validation.
+function versementState(data,bilan,qui,raw,day,advance=false){
+ const index=['A','B'].indexOf(qui);
+ const due=index<0?0:bilan.du[index],credit=index<0?0:bilan.credit[index];
+ let n=null;try{const v=parse(String(raw));if(Number.isSafeInteger(v)&&v>0&&v<=9999999999)n=v}catch{}
+ const validDate=typeof day==='string'&&/^\d{4}-\d\d-\d\d$/.test(day)&&day<=data.jour;
+ const possibleAdvance=index>=0&&due===0;
+ const next=possibleAdvance&&advance, key=[qui,day,n,next?'Avance':'Versement'].join('|');
+ // Même contrôle que le serveur : tout flux actif de même montant signé et même date.
+ const duplicates=n!==null&&validDate?(data.flux||[]).filter(f=>f[8]==='Actif'&&iso(f[2])===day&&cents(f[1])===n):[];
+ return {index,due,credit,n,validDate,possibleAdvance,next,key,duplicates,net:index<0||n===null?null:due-credit-(next?0:n)};
+}
+function versementForm(i=null,values=null){
+ if(pending)return retry();
+ const selected=['A','B'].includes(values?.qui)?values.qui:i===0?'A':i===1?'B':['A','B'].includes(d.titulaire)?d.titulaire:'';
+ const initialDue=selected?b.du[['A','B'].indexOf(selected)]:0;
+ const initial=values?.centimes!=null?(typeof values.centimes==='number'?num(values.centimes):String(values.centimes)):initialDue>0?num(initialDue):'';
+ const initialDate=values?.date?iso(values.date):d.jour;
+ let edited=values?.centimes!=null,lastKey=null,oldDate=values?.back?values.oldDate||'':'',forcedDuplicate=values?.back?values.forcedDuplicate||'':'';
+ let form;
+ const el=n=>form.elements.namedItem(n),node=s=>form.querySelector(s);
+ const state=()=>versementState(d,b,el('qui').value,el('centimes').value,el('date').value,el('avanceCycle').checked);
+ function sync(){
+  const s=state(),next=el('avanceCycle');
+  node('#pay-choice').hidden=!s.possibleAdvance;next.disabled=!s.possibleAdvance;
+  if(!s.possibleAdvance)next.checked=false;
+  if(lastKey!==null&&lastKey!==s.key){el('doublon').checked=false;el('horsOuverture').checked=false}
+  lastKey=s.key;
+  const hasPerson=s.index>=0,overview=node('#pay-overview');
+  overview.innerHTML=hasPerson?'<small>'+esc(s.credit?'Trop-versé actuel':s.due?'Reste à verser':'Contribution à jour')+'</small><h3>'+esc(money(s.credit||s.due))+'</h3>'+line('Contribution du cycle',money(b.cible[s.index]))+line('Déjà versé',money(b.paid[s.index]))+(b.comp[s.index]?line('Compensations déduites',money(b.comp[s.index])):''):'<small>Choisis la personne qui a effectué le virement.</small>';
+  const fill=node('#pay-fill');fill.hidden=!hasPerson||s.due<=0||s.n===s.due;
+  fill.textContent='Utiliser le reste dû · '+money(s.due);
+  const impact=node('#pay-impact');impact.hidden=!hasPerson||s.n===null;impact.className='pay-impact';
+  if(hasPerson&&s.n!==null){
+   if(s.next)impact.textContent='Ce virement de '+money(s.n)+' est une avance pour '+month(d.suivant)+'. Il ne modifie pas la contribution de '+month(d.cycle)+'.';
+   else if(s.net>0)impact.textContent='Après ce versement, il restera '+money(s.net)+' à verser.';
+   else if(s.net===0)impact.textContent='La contribution de '+month(d.cycle)+' sera intégralement réglée.';
+   else{impact.className='pay-impact warn';impact.textContent='Après ce versement, le trop-versé sera de '+money(-s.net)+'. La totalité sera affectée à '+month(d.cycle)+'.'}
+  }
+  const duplicate=s.duplicates.length>0||forcedDuplicate===s.key,dup=el('doublon');
+  node('#pay-duplicate').hidden=!duplicate;dup.disabled=!duplicate;dup.required=duplicate;
+  if(!duplicate)dup.checked=false;
+  node('#pay-duplicate-detail').textContent=s.duplicates.length?s.duplicates.length+' mouvement'+(s.duplicates.length>1?'s':'')+' du même montant, à la même date : '+s.duplicates.map(f=>f[0]).join(' · '):'Un mouvement de même montant a été détecté à cette date.';
+  // La date réelle d'ouverture n'est pas transmise par la version actuelle de l'API.
+  // Le serveur indique exactement quand cette vérification est nécessaire.
+  const prior=!!oldDate&&oldDate===el('date').value,priorCheck=el('horsOuverture');
+  node('#pay-old').hidden=!prior;priorCheck.disabled=!prior;priorCheck.required=prior;
+  if(!prior)priorCheck.checked=false;
+ }
+ modal('Enregistrer un virement reçu',()=>'<div class="pay-scroll">'+
+ '<p class="pay-cycle">Cycle de '+esc(month(d.cycle))+'</p>'+
+ '<div class="pay-overview" id="pay-overview" aria-live="polite"></div>'+
+ select('Versé par','qui',selected).replace('<select name="qui">','<select required name="qui">'+(selected?'':'<option value="">Choisir</option>'))+
+ field('Montant reçu ('+(d.devise==='EUR'?'€':d.devise)+')','centimes',initial,'text','required inputmode="decimal" placeholder="Saisir le montant"')+
+ '<button type="button" class="pay-fill" id="pay-fill" hidden></button>'+
+ day('date','Date bancaire du virement',initialDate)+
+ '<div class="pay-choice" id="pay-choice" hidden><label><input type="checkbox" name="avanceCycle"'+(values?.back&&values.advance?' checked':'')+'> <span>Affecter la totalité au prochain cycle : '+esc(month(d.suivant))+'</span></label><p>À cocher seulement si ce virement finance le cycle suivant.</p></div>'+
+ '<div class="pay-impact" id="pay-impact" role="status" hidden></div>'+
+ '<div class="pay-warning" id="pay-duplicate" hidden><strong>Virement potentiellement déjà enregistré</strong><p id="pay-duplicate-detail"></p><label><input type="checkbox" name="doublon"'+(values?.back&&values.doublon?' checked':'')+'> <span>J’ai vérifié : il s’agit d’un autre mouvement bancaire.</span></label></div>'+
+ '<div class="pay-warning" id="pay-old" hidden><strong>Virement antérieur à l’ouverture</strong><p>Vérifie le relevé bancaire pour éviter de compter deux fois le même montant.</p><label><input type="checkbox" name="horsOuverture"'+(values?.back&&values.horsOuverture?' checked':'')+'> <span>Ce virement n’était pas compris dans le solde d’ouverture.</span></label></div>'+
+ '</div>',v=>{
+  const s=state();
+  if(s.index<0||s.n===null||!s.validDate)throw Error('Vérifie le titulaire, le montant positif et la date bancaire.');
+  const duplicate=s.duplicates.length>0||forcedDuplicate===s.key,prior=!!oldDate&&oldDate===v.date;
+  if(duplicate&&!v.doublon)throw Error('Vérifie le mouvement identique avant de continuer.');
+  if(prior&&!v.horsOuverture)throw Error('Vérifie que ce virement n’était pas compris dans le solde d’ouverture.');
+  const action={type:s.next?'Avance':'Versement',qui:v.qui,centimes:s.n,date:v.date};
+  if(duplicate&&v.doublon)action.doublon=true;
+  if(prior&&v.horsOuverture)action.horsOuverture=true;
+  const back=()=>versementForm(i,{...v,back:true,advance:s.next,oldDate,forcedDuplicate});
+  preview({mode:'simulation',id:crypto.randomUUID(),revision:d.revision,action},back,message=>{
+   if(message.includes('Montant identique le même jour')){
+    forcedDuplicate=s.key;el('doublon').checked=false;sync();node('#pay-duplicate').scrollIntoView({block:'nearest'});return true;
+   }
+   if(message.includes('Date bancaire antérieure')){
+    oldDate=v.date;el('horsOuverture').checked=false;sync();node('#pay-old').scrollIntoView({block:'nearest'});return true;
+   }
+   return false;
+  });
+ },'Vérifier le versement');
+ form=pop.querySelector('form');
+ el('qui').addEventListener('change',()=>{
+  const idx=['A','B'].indexOf(el('qui').value);
+  if(!edited||!el('centimes').value.trim())el('centimes').value=idx>=0&&b.du[idx]>0?num(b.du[idx]):'';
+  sync();
+ });
+ el('centimes').addEventListener('input',()=>{edited=true;sync()});
+ el('date').addEventListener('input',sync);el('date').addEventListener('change',sync);
+ el('avanceCycle').addEventListener('change',sync);
+ node('#pay-fill').addEventListener('click',()=>{const s=state();if(s.index>=0&&s.due>0){el('centimes').value=num(s.due);edited=true;sync()}});
+ sync();
+}
 function edit(type,o=null,i=null,values=null){
  if(pending)return retry();
+ if(type==='Versement')return versementForm(i,values);
  const fix=type==='Corriger',point=['Pointer','Déduction'].includes(type),remove=['Annuler','Dépointer'].includes(type),pay=['Versement','Avance','Retour personnel'].includes(type),fs=fix?linked(o):[],more=point&&type==='Pointer'&&!o[14]?waiting().filter(x=>!x[14]&&x!==o&&rest(x)*rest(o)>0):[];
  const options='<details><summary>Vérifications particulières</summary>'+check('Autre opération identique vérifiée','doublon')+check('Débit ou crédit antérieur non inclus dans le solde initial','horsOuverture')+'</details>';
  modal(type,()=>{
@@ -434,9 +557,9 @@ function conflict(x,r){
  const now=op&&d.operations.find(o=>o[13]===op[13]);
  modal('Le compte a changé',()=>'<p>Ta saisie n’a pas été appliquée. Compare avant de recommencer.</p>'+summary(r.action)+line('Solde précédent',money(old.bilan.banque))+line('Solde actuel',money(b.banque))+(op?line('Avant',op[0]+' · '+money(cents(op[1]))+' '+date(op[5]))+line('Maintenant',now?now[0]+' · '+money(cents(now[1]))+' '+date(now[5]):'Retirée'):'')+(r.action.type==='Série'&&old.cycle===d.cycle?btn('Revoir ma série',()=>newSeries(null,{...r.action,centimes:num(r.action.centimes)}),'soft'):'')+(old.cycle===d.cycle&&!op&&!r.action.cible&&r.action.type!=='Ouvrir'&&!serieTypes.includes(r.action.type)?btn('Revoir ma saisie',()=>edit(r.action.type,null,null,r.action),'soft'):'')+btn('Consulter les opérations',()=>go('Opérations'),'primary'))
 }
-async function preview(r,back){
+async function preview(r,back,onError){
  try{
- const x=await request(r);if(x.erreur)return error(x.erreur);
+ const x=await request(r);if(x.erreur){if(onError?.(x.erreur))return;return error(x.erreur)}
  if(x.conflit)return conflict(x,r);
  if(x.dejaValide)return done(x);
  const a=x.avant,z=x.apres,delta=(l,u,v)=>line(l,money(u)+' → '+money(v));
