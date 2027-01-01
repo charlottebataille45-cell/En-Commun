@@ -76,35 +76,53 @@
 .contrib-action .primary{display:block;width:100%;max-width:100%;margin:0;white-space:normal;overflow-wrap:anywhere}
 @media(max-width:365px){#pop[open]:has(>form>.contrib-scroll){padding-inline:12px}.contrib-group summary,.contrib-group-static{font-size:13px}.contrib-group-row{gap:5px}.contrib-subtotal{font-size:13px;padding:10px}.contrib-hero h3{font-size:27px}.contrib-hero{padding:14px}}
 
-/* Formulaire de versement : mise en page et contrôles réservés à cette fenêtre. */
-#pop[open]:has(>form>.pay-scroll){display:flex;flex-direction:column;width:min(100%,540px);max-width:100%;height:92vh;height:92dvh;max-height:92vh;max-height:92dvh;min-width:0;padding:16px 16px 0;overflow:hidden}
-#pop[open]:has(>form>.pay-scroll)>.row{flex:none;min-width:0;margin:0;padding:0 0 8px;border-bottom:1px solid #e6ede8}
+/* Formulaire de versement : format compact, sélecteur direct et défilement si nécessaire. */
+#pop[open]:has(>form>.pay-scroll){display:flex;flex-direction:column;width:min(100%,540px);max-width:100%;height:auto;max-height:92vh;max-height:92dvh;min-width:0;padding:12px 15px 0;overflow:hidden}
+#pop[open]:has(>form>.pay-scroll)>.row{flex:none;min-width:0;margin:0;padding:0 0 3px;border-bottom:1px solid #e6ede8}
 #pop[open]:has(>form>.pay-scroll)>.row h2{flex:1;min-width:0;overflow-wrap:anywhere}
 #pop[open]:has(>form>.pay-scroll)>.row button{flex:none;min-width:44px;min-height:44px}
-#pop[open]:has(>form>.pay-scroll)>form{display:flex;flex-direction:column;flex:1 1 0;min-height:0;min-width:0;max-width:100%;overflow:hidden;margin:0}
-#pop[open]:has(>form>.pay-scroll)>form>.primary{flex:none;width:100%;margin:8px 0 calc(12px + env(safe-area-inset-bottom));white-space:normal;overflow-wrap:anywhere}
+#pop[open]:has(>form>.pay-scroll)>form{display:flex;flex-direction:column;flex:0 1 auto;min-height:0;min-width:0;max-width:100%;overflow:hidden;margin:0}
+#pop[open]:has(>form>.pay-scroll)>form>.primary{flex:none;width:100%;min-height:44px;padding:10px 12px;margin:6px 0 calc(10px + env(safe-area-inset-bottom));white-space:normal;overflow-wrap:anywhere}
 #pop[open]:has(>form>.pay-scroll)>form>#err{flex:none}
-.pay-scroll{flex:1 1 0;min-height:0;min-width:0;width:100%;max-width:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:12px 1px 5px}
+.pay-scroll{flex:0 1 auto;min-height:0;min-width:0;width:100%;max-width:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:8px 1px 5px}
 .pay-scroll [hidden]{display:none!important}
-.pay-cycle{font-size:13px;margin:0 0 12px;text-transform:capitalize}
-.pay-overview{padding:14px 15px;background:#e5f2e9;border-radius:17px;min-width:0;margin-bottom:17px}
-.pay-overview h3{font-size:27px;font-variant-numeric:tabular-nums;letter-spacing:-.7px;overflow-wrap:anywhere;margin:2px 0 7px}
-.pay-overview .line{padding:5px 0;border:0;margin:0;align-items:flex-start;font-size:13px}
+.pay-cycle{font-size:13px;margin:0 0 8px;color:var(--m)}
+.pay-people{margin:0;padding:0;border:0;min-width:0}
+.pay-people legend{font-size:13px;font-weight:650;color:#42645c;padding:0;margin:0 0 5px}
+.pay-person-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;min-width:0}
+.pay-person{position:relative;display:block;min-width:0;margin:0}
+.pay-person input{position:absolute;width:1px;height:1px;opacity:0;margin:0;padding:0;border:0}
+.pay-person span{display:flex;align-items:center;justify-content:center;text-align:center;padding:7px 8px;min-height:44px;background:#f1f6f2;color:#42645c;border:1px solid #dfe7e1;border-radius:12px;font-size:14px;font-weight:650;overflow-wrap:anywhere;cursor:pointer}
+.pay-person input:checked+span{background:var(--g);border-color:var(--g);color:white}
+.pay-person input:focus-visible+span{outline:2px solid #dc8e29;outline-offset:2px}
+.pay-overview{padding:10px 12px;background:#e5f2e9;border-radius:14px;min-width:0;margin:8px 0 11px}
+.pay-balance,.pay-impact-result{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.pay-balance span,.pay-impact-result span{flex:1 1 0;min-width:0;overflow-wrap:anywhere}
+.pay-balance b,.pay-impact-result b{font-size:21px;letter-spacing:-.4px;font-variant-numeric:tabular-nums;max-width:55%;text-align:right;overflow-wrap:anywhere}
+.pay-overview .line{padding:2px 0;border:0;margin:0;align-items:flex-start;font-size:12px}
 .pay-overview .line span{flex:1;min-width:0;overflow-wrap:anywhere}
 .pay-overview .line b{flex:0 1 auto;min-width:0;max-width:45%;overflow-wrap:anywhere;text-align:right}
-.pay-impact,.pay-warning,.pay-choice{border-radius:13px;padding:12px;font-size:14px;margin:10px 0;overflow-wrap:anywhere}
-.pay-impact{background:#e5f2e9;color:#125f4d}
+.pay-overview .line:first-of-type{margin-top:5px}
+.pay-scroll>label{font-size:13px;margin:8px 0 7px}
+.pay-scroll>label input{min-height:44px;padding:8px 12px;margin-top:4px;border-radius:12px}
+.pay-amount-wrap{position:relative;display:block;min-width:0}
+.pay-scroll>label .pay-amount-wrap input{padding-right:54px;font-size:22px;line-height:1.3}
+.pay-currency{position:absolute;right:13px;top:50%;transform:translateY(-50%);color:var(--m);pointer-events:none;font-size:16px}
+.pay-suggested{margin:-3px 0 6px;font-size:12px}
+.pay-fill{display:block;width:100%;text-align:left;padding:5px 0;color:var(--g);background:none;min-height:44px;white-space:normal;overflow-wrap:anywhere;font-size:13px;margin:-4px 0 0}
+.pay-impact,.pay-warning,.pay-choice{border-radius:12px;padding:9px 11px;font-size:13px;margin:8px 0;overflow-wrap:anywhere}
+.pay-impact{background:#f1f6f2;color:#163d34}
+.pay-impact small{font-size:12px;margin-bottom:3px}
+.pay-impact.good{background:#e5f2e9;color:#125f4d}
 .pay-impact.warn,.pay-warning{background:#fff2df;color:#865006}
-.pay-warning p,.pay-choice p{margin:5px 0 9px;color:inherit;font-size:13px}
+.pay-impact-result b{font-size:19px}
+.pay-warning p,.pay-choice p{margin:4px 0 6px;color:inherit;font-size:12px}
 .pay-warning strong{font-size:14px;letter-spacing:0}
-.pay-warning label,.pay-choice label{display:flex;align-items:flex-start;gap:9px;margin:9px 0 0;font-size:14px;line-height:1.4;color:inherit}
+.pay-warning label,.pay-choice label{display:flex;align-items:flex-start;gap:8px;margin:7px 0 0;font-size:13px;line-height:1.4;color:inherit}
 .pay-warning input[type=checkbox],.pay-choice input[type=checkbox]{flex:none;margin:1px 0 0}
 .pay-choice{background:#f1f6f2;color:#163d34}
 .pay-choice label{margin:0}
-.pay-fill{display:block;width:100%;text-align:left;padding:8px 0;color:var(--g);background:none;min-height:44px;white-space:normal;overflow-wrap:anywhere;font-size:13px}
-.pay-scroll>label{margin-top:13px;margin-bottom:10px}
-.pay-scroll .pay-fill{margin-top:-6px}
-@media(max-width:365px){#pop[open]:has(>form>.pay-scroll){padding-inline:12px}.pay-overview{padding:13px}.pay-overview h3{font-size:25px}}
+@media(max-width:365px){#pop[open]:has(>form>.pay-scroll){padding-inline:12px}.pay-overview{padding:9px 10px}.pay-balance b{font-size:20px}}
 </style></head>
 <body><main id="root"></main><dialog id="pop" aria-labelledby="titre"></dialog><div id="wait" hidden><b>Synchronisation…</b></div>
 <script>
@@ -452,15 +470,17 @@ function versementForm(i=null,values=null){
   if(lastKey!==null&&lastKey!==s.key){el('doublon').checked=false;el('horsOuverture').checked=false}
   lastKey=s.key;
   const hasPerson=s.index>=0,overview=node('#pay-overview');
-  overview.innerHTML=hasPerson?'<small>'+esc(s.credit?'Trop-versé actuel':s.due?'Reste à verser':'Contribution à jour')+'</small><h3>'+esc(money(s.credit||s.due))+'</h3>'+line('Contribution du cycle',money(b.cible[s.index]))+line('Déjà versé',money(b.paid[s.index]))+(b.comp[s.index]?line('Compensations déduites',money(b.comp[s.index])):''):'<small>Choisis la personne qui a effectué le virement.</small>';
+  overview.innerHTML=hasPerson?'<div class="pay-balance"><span>'+esc(s.credit?'Trop-versé actuel':s.due?'Reste à verser':'Contribution à jour')+'</span><b>'+esc(money(s.credit||s.due))+'</b></div>'+line('Contribution',money(b.cible[s.index]))+line('Déjà versé',money(b.paid[s.index]))+(b.comp[s.index]?line('Compensations déduites',money(b.comp[s.index])):''):'<small>Choisis la personne qui a effectué le virement.</small>';
   const fill=node('#pay-fill');fill.hidden=!hasPerson||s.due<=0||s.n===s.due;
   fill.textContent='Utiliser le reste dû · '+money(s.due);
+  node('#pay-suggested').hidden=!hasPerson||s.due<=0||s.n!==s.due;
   const impact=node('#pay-impact');impact.hidden=!hasPerson||s.n===null;impact.className='pay-impact';
   if(hasPerson&&s.n!==null){
-   if(s.next)impact.textContent='Ce virement de '+money(s.n)+' est une avance pour '+month(d.suivant)+'. Il ne modifie pas la contribution de '+month(d.cycle)+'.';
-   else if(s.net>0)impact.textContent='Après ce versement, il restera '+money(s.net)+' à verser.';
-   else if(s.net===0)impact.textContent='La contribution de '+month(d.cycle)+' sera intégralement réglée.';
-   else{impact.className='pay-impact warn';impact.textContent='Après ce versement, le trop-versé sera de '+money(-s.net)+'. La totalité sera affectée à '+month(d.cycle)+'.'}
+   const result=(label,n)=>'<small>Après validation</small><div class="pay-impact-result"><span>'+esc(label)+'</span><b>'+esc(money(n))+'</b></div>';
+   if(s.next)impact.innerHTML=result('Avance · '+month(d.suivant),s.n)+'<small>Contribution de ce cycle inchangée.</small>';
+   else if(s.net>0)impact.innerHTML=result('Reste à verser',s.net);
+   else if(s.net===0){impact.className='pay-impact good';impact.innerHTML=result('Reste à verser',0)}
+   else{impact.className='pay-impact warn';impact.innerHTML=result('Trop-versé',-s.net)+'<small>Affecté à '+esc(month(d.cycle))+'.</small>'}
   }
   const duplicate=s.duplicates.length>0||forcedDuplicate===s.key,dup=el('doublon');
   node('#pay-duplicate').hidden=!duplicate;dup.disabled=!duplicate;dup.required=duplicate;
@@ -472,13 +492,14 @@ function versementForm(i=null,values=null){
   node('#pay-old').hidden=!prior;priorCheck.disabled=!prior;priorCheck.required=prior;
   if(!prior)priorCheck.checked=false;
  }
- modal('Enregistrer un virement reçu',()=>'<div class="pay-scroll">'+
- '<p class="pay-cycle">Cycle de '+esc(month(d.cycle))+'</p>'+
+ modal('Virement reçu',()=>'<div class="pay-scroll">'+
+ '<p class="pay-cycle">'+esc(month(d.cycle).replace(/^./,c=>c.toUpperCase()))+'</p>'+
+ '<fieldset class="pay-people"><legend>Versé par</legend><div class="pay-person-options">'+['A','B'].map((key,j)=>'<label class="pay-person"><input type="radio" name="qui" value="'+key+'" required'+(selected===key?' checked':'')+'><span>'+esc(d.noms[j])+'</span></label>').join('')+'</div></fieldset>'+
  '<div class="pay-overview" id="pay-overview" aria-live="polite"></div>'+
- select('Versé par','qui',selected).replace('<select name="qui">','<select required name="qui">'+(selected?'':'<option value="">Choisir</option>'))+
- field('Montant reçu ('+(d.devise==='EUR'?'€':d.devise)+')','centimes',initial,'text','required inputmode="decimal" placeholder="Saisir le montant"')+
+ '<label>Montant réellement reçu<span class="pay-amount-wrap"><input type="text" name="centimes" value="'+esc(initial)+'" required inputmode="decimal" placeholder="Saisir le montant" aria-label="Montant réellement reçu ('+esc(d.devise==='EUR'?'€':d.devise)+')"><span class="pay-currency" aria-hidden="true">'+esc(d.devise==='EUR'?'€':d.devise)+'</span></span></label>'+
+ '<small class="pay-suggested" id="pay-suggested" hidden>Montant suggéré : reste à verser</small>'+
  '<button type="button" class="pay-fill" id="pay-fill" hidden></button>'+
- day('date','Date bancaire du virement',initialDate)+
+ day('date','Date bancaire',initialDate)+
  '<div class="pay-choice" id="pay-choice" hidden><label><input type="checkbox" name="avanceCycle"'+(values?.back&&values.advance?' checked':'')+'> <span>Affecter la totalité au prochain cycle : '+esc(month(d.suivant))+'</span></label><p>À cocher seulement si ce virement finance le cycle suivant.</p></div>'+
  '<div class="pay-impact" id="pay-impact" role="status" hidden></div>'+
  '<div class="pay-warning" id="pay-duplicate" hidden><strong>Virement potentiellement déjà enregistré</strong><p id="pay-duplicate-detail"></p><label><input type="checkbox" name="doublon"'+(values?.back&&values.doublon?' checked':'')+'> <span>J’ai vérifié : il s’agit d’un autre mouvement bancaire.</span></label></div>'+
@@ -504,11 +525,11 @@ function versementForm(i=null,values=null){
   });
  },'Vérifier le versement');
  form=pop.querySelector('form');
- el('qui').addEventListener('change',()=>{
+ form.querySelectorAll('input[name="qui"]').forEach(radio=>radio.addEventListener('change',()=>{
   const idx=['A','B'].indexOf(el('qui').value);
   if(!edited||!el('centimes').value.trim())el('centimes').value=idx>=0&&b.du[idx]>0?num(b.du[idx]):'';
   sync();
- });
+ }));
  el('centimes').addEventListener('input',()=>{edited=true;sync()});
  el('date').addEventListener('input',sync);el('date').addEventListener('change',sync);
  el('avanceCycle').addEventListener('change',sync);
