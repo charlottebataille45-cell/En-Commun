@@ -132,6 +132,62 @@
 .pay-choice{background:#f1f6f2;color:#163d34}
 .pay-choice label{margin:0}
 @media(max-width:365px){#pop[open]:has(>form>.pay-scroll){padding-inline:12px}.pay-overview{padding:9px 10px}.pay-balance b{font-size:20px}}
+/* Pointage individuel d'une échéance : seule cette fenêtre utilise ces styles. */
+#pop[open]:has(>form>.point-scroll){display:flex;flex-direction:column;width:min(100%,540px);max-width:100%;height:auto;max-height:92vh;max-height:92dvh;min-width:0;padding:12px 15px 0;overflow:hidden}
+#pop[open]:has(>form>.point-scroll)>.row{flex:none;min-width:0;margin:0;padding:0 0 4px;border-bottom:1px solid #e6ede8}
+#pop[open]:has(>form>.point-scroll)>.row h2{flex:1;min-width:0;overflow-wrap:anywhere}
+#pop[open]:has(>form>.point-scroll)>.row button{flex:none;min-width:44px;min-height:44px}
+#pop[open]:has(>form>.point-scroll)>form{display:flex;flex-direction:column;flex:0 1 auto;min-height:0;min-width:0;max-width:100%;overflow:hidden;margin:0}
+#pop[open]:has(>form>.point-scroll)>form>.primary{flex:none;margin:7px 0 calc(10px + env(safe-area-inset-bottom));min-height:48px;white-space:normal;overflow-wrap:anywhere}
+#pop[open]:has(>form>.point-scroll)>form>#err{flex:none;max-height:72px;overflow:auto}
+.point-scroll{flex:0 1 auto;min-height:0;min-width:0;width:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:9px 1px 5px}
+.point-scroll [hidden]{display:none!important}
+.point-summary{border-radius:16px;background:#eff5f0;padding:12px;margin:0 0 12px}
+.point-summary-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;min-width:0}
+.point-summary-head>div{min-width:0}
+.point-summary-head b{font-size:27px;line-height:1.2;letter-spacing:-.7px;display:block;margin:3px 0;overflow-wrap:anywhere}
+.point-summary-head .pill{flex:none;max-width:45%;text-align:center}
+.point-meta{font-size:12px;color:var(--m);margin:5px 0 0;overflow-wrap:anywhere}
+.point-scroll>label{margin:8px 0;font-size:13px}
+.point-scroll>label input{padding:10px 12px;min-height:44px;margin-top:4px;border-radius:12px}
+.point-scroll .point-amount{position:relative;display:block}
+.point-scroll .point-amount input{font-size:23px;padding-right:55px;line-height:1.2}
+.point-amount>span{position:absolute;right:13px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--m)}
+.point-choice{margin:10px 0;padding:0;border:0;min-width:0}
+.point-choice legend{color:#42645c;font-size:13px;font-weight:650;margin-bottom:5px}
+.point-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.point-option{position:relative;min-width:0;margin:0}
+.point-option input{position:absolute;width:1px;height:1px;opacity:0;margin:0;padding:0;border:0}
+.point-option span{display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:58px;background:#f1f6f2;border:1px solid #dfe7e1;border-radius:12px;padding:8px;font-size:14px;cursor:pointer;overflow-wrap:anywhere}
+.point-option small{font-size:11px;line-height:1.35;color:inherit;font-weight:450}
+.point-option input:checked+span{background:var(--g);border-color:var(--g);color:white}
+.point-option input:disabled+span{opacity:.55;cursor:not-allowed}
+.point-option input:focus-visible+span{outline:2px solid #dc8e29;outline-offset:2px}
+.point-message{font-size:12px;color:var(--m);margin:7px 0;overflow-wrap:anywhere}
+.point-preview{padding:11px 12px;background:#e5f2e9;border-radius:15px;margin-top:10px;overflow-wrap:anywhere}
+.point-preview h3{font-size:14px;margin:0 0 6px}
+.point-bank{display:flex;gap:8px;justify-content:space-between;align-items:flex-start;min-width:0}
+.point-bank>div{min-width:0}
+.point-bank b{font-size:22px;letter-spacing:-.5px;line-height:1.25;display:block;overflow-wrap:anywhere}
+.point-bank .point-delta{text-align:right;font-size:14px;font-weight:750;max-width:45%;overflow-wrap:anywhere}
+.point-preview .line{padding:7px 0;border-color:#cfe3d6;align-items:flex-start;gap:9px;font-size:13px;margin:0}
+.point-preview .line span,.point-scroll details .line span{flex:1;min-width:0;overflow-wrap:anywhere}
+.point-preview .line b,.point-scroll details .line b{flex:0 1 auto;min-width:0;max-width:55%;white-space:normal;overflow-wrap:anywhere}
+.point-impact-person{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin:0;padding:7px 0;border-top:1px solid #cfe3d6;font-size:13px}
+.point-impact-person>div{min-width:0;flex:1}
+.point-impact-person b{max-width:48%;min-width:0;overflow-wrap:anywhere;text-align:right}
+.point-impact-person small{font-size:11px}
+.point-result{font-size:12px;font-weight:650;margin:8px 0 0;color:#125f4d}
+.point-warning{background:#fff2df;color:#865006;border-radius:12px;padding:10px 11px;font-size:13px;margin:8px 0;overflow-wrap:anywhere}
+.point-warning p{margin:3px 0 5px;font-size:12px;color:inherit}
+.point-warning label{display:flex;align-items:flex-start;gap:8px;color:inherit;margin:7px 0 0;font-size:13px}
+.point-warning input[type=checkbox]{flex:none;margin:1px 0 0}
+.point-status{margin:7px 0 0;font-size:12px;color:var(--m);overflow-wrap:anywhere}
+.point-status.bad{color:#a73524}
+.point-other{margin:12px 0 0;border-top:1px solid #e6ede8}
+.point-other summary{margin:5px 0;min-height:40px;padding:8px 0;font-size:13px}
+.point-other button{white-space:normal;overflow-wrap:anywhere;font-size:14px}
+@media(max-width:365px){#pop[open]:has(>form>.point-scroll){padding-inline:11px}.point-summary,.point-preview{padding:10px}.point-summary-head b{font-size:24px}.point-bank b{font-size:20px}}
 </style></head>
 <body><main id="root"></main><dialog id="pop" aria-labelledby="titre"></dialog><div id="wait" hidden><b>Synchronisation…</b></div>
 <script>
@@ -434,6 +490,7 @@ function add(){
  modal('Ajouter',()=>btn('＋ Charge récurrente',()=>newSeries(),'soft')+'<div class="grid">'+[['Courses','cart'],['Dépense','out'],['Personnel','person'],['Recette','in'],['Versement','pay'],['Retour personnel','in'],['Avance','time'],['Retour courses','cart']].map(([t,k])=>btn(icon(k)+({Personnel:'Achat perso',Avance:'Avance prochain cycle','Retour personnel':'Rembourser le compte'}[t]||t),()=>edit(t),'tile')).join('')+'</div>')
 }
 function operation(o){
+ if(canPointEcheance(o))return pointageForm(o);
  const fs=linked(o),r=rest(o);
  modal(o[0],()=>line(o[2],money(cents(o[1])))+line('Répartition',who(o[4]))+(o[5]?line('Date réelle',date(o[5])):'')+(o[7]?line('Date source',date(o[7])):'')+(o[6]?line('Date prévue',date(o[6])):'')+(o[14]?line('Avancé par',who(o[14])):'')+fs.map(f=>btn(esc(f[4]==='Déduction'?'Compensation':'Banque')+' · '+esc(flowDate(f).label)+' › '+money(cents(f[1])),()=>flux(f),'soft')).join('')+(r?line('En attente',money(r))+btn(o[14]?'Remboursé par le compte':'Pointer',()=>edit('Pointer',o),'primary')+(o[14]?btn('Déduire du virement',()=>edit('Déduction',o),'soft'):''):'')+(!['Inclus','Report'].includes(o[2])?btn('Corriger',()=>edit('Corriger',o),'soft')+(!fs.length?btn('Annuler l’opération',()=>edit('Annuler',o),'wide bad'):''):''))
 }
@@ -595,6 +652,142 @@ function versementForm(i=null,values=null){
  el('doublon').addEventListener('change',()=>{if(verified)resetVerification()});
  el('horsOuverture').addEventListener('change',()=>{if(verified)resetVerification()});
  node('#pay-fill').addEventListener('click',()=>{const s=state();if(s.index>=0&&s.due>0){el('centimes').value=num(s.due);edited=true;sync()}});
+ sync();
+}
+// Nouveau pointage individuel, activé uniquement si le serveur annonce cette capacité.
+function canPointEcheance(o){return d.capacites?.pointageEcheance===1&&o[2]==='Échéance'&&!o[14]&&!!rest(o)}
+function pointageState(data,bilan,o,raw,day,choice){
+ const r=bilan.restes.find(x=>x[0]===o[13])?.[2]||0,remaining=Math.abs(r),planned=cents(o[1]),paid=Math.abs(planned-r);
+ let n=null;try{const v=parse(String(raw));if(Number.isSafeInteger(v)&&v>0&&v<=9999999999)n=v}catch{}
+ const validDate=typeof day==='string'&&/^\d{4}-\d\d-\d\d$/.test(day)&&Number.isFinite(Date.parse(day))&&new Date(day).toISOString().slice(0,10)===day&&day<=data.jour;
+ const sign=Math.sign(r),different=n!==null&&n!==remaining,lower=n!==null&&n<remaining;
+ const mode=n===null?'':lower?(['Partiel','Définitif'].includes(choice)?choice:''):'Définitif';
+ const freeBlocked=o[4]==='Libre'&&different&&mode==='Définitif';
+ const signed=n===null?null:sign*n,afterRemaining=mode?(mode==='Partiel'?remaining-n:0):null;
+ const duplicates=n!==null&&validDate?(data.flux||[]).filter(f=>f[8]==='Actif'&&iso(f[2])===day&&cents(f[1])===signed):[];
+ const prior=validDate&&!!data.debutCycle&&day<data.debutCycle;
+ return {remaining,planned,paid,n,signed,validDate,different,lower,mode,freeBlocked,afterRemaining,duplicates,prior,key:[day,n].join('|')};
+}
+function pointageForm(o){
+ if(pending)return retry();
+ if(!canPointEcheance(o))return edit('Pointer',o);
+ const initial=Math.abs(rest(o)),planned=Math.abs(cents(o[1])),cycle=d.cycle,revision=d.revision,operationId=o[13],fs=linked(o);
+ const isDebit=rest(o)<0,word=isDebit?'débité':'crédité',grouped=waiting().some(x=>x!==o&&!x[14]&&rest(x)*rest(o)>0);
+ const signedMoney=n=>(n>0?'+':'')+money(n);
+ const netText=n=>n<0?'Trop-versé : '+money(-n):n>0?'Reste à verser : '+money(n):'À jour';
+ let form,submitButton,timer=null,controller=null,verified=null,wantedKey=null,lastInput=null,forcedDuplicate='',forcedOld='',disposed=false;
+ const el=n=>form.elements.namedItem(n),node=s=>form.querySelector(s);
+ const active=()=>!disposed&&pop.open&&form.isConnected;
+ const state=()=>pointageState(d,b,o,el('centimes').value,el('date').value,el('reglement').value);
+ const actionFor=s=>{
+  const a={type:'Pointer échéance',cible:operationId,centimes:s.n,reglement:s.mode,date:el('date').value};
+  if((s.duplicates.length||forcedDuplicate===s.key)&&el('doublon').checked)a.doublon=true;
+  if((s.prior||forcedOld===a.date)&&el('horsOuverture').checked)a.horsOuverture=true;
+  return a;
+ };
+ function stopSimulation(){clearTimeout(timer);timer=null;if(controller){controller.abort();controller=null}}
+ function onClose(){if(!pop.open||!form.isConnected)dispose()}
+ function dispose(){disposed=true;stopSimulation();pop.removeEventListener('close',onClose)}
+ const leave=fn=>()=>{dispose();fn()};
+ function status(message,bad=false,retry=false){node('#point-status').textContent=message;node('#point-status').className='point-status'+(bad?' bad':'');node('#point-retry').hidden=!retry}
+ function updatePreview(s,x=null){
+  const box=node('#point-preview');box.hidden=s.n===null; if(s.n===null)return;
+  const before=x?.avant||b,after=x?.apres;
+  const bank=after?.banque??before.banque+s.signed;
+  let html='<h3>Après pointage'+(after?'':' · aperçu')+'</h3><div class="point-bank"><div><small>Solde bancaire pointé</small><b>'+esc(money(bank))+'</b><small>Avant : '+esc(money(before.banque))+'</small></div><div class="point-delta">'+esc(signedMoney(s.signed))+'</div></div>';
+  if(s.mode){
+   const remaining=after?Math.abs(after.restes.find(r=>r[0]===operationId)?.[2]||0):s.afterRemaining;
+   html+=line('Reste à pointer',money(remaining));
+   if(s.mode==='Définitif'&&s.different)html+=line('Montant définitif de l’échéance',money(s.paid+s.n));
+  }
+  if(after){
+   const changes=after.cible.map((n,i)=>n-before.cible[i]);
+   if(changes.some(Boolean)){
+    html+='<h3 style="margin-top:10px">Ajustement des contributions</h3>';
+    d.noms.forEach((name,i)=>{html+='<div class="point-impact-person"><div>'+esc(name)+'<small>'+esc(netText(after.ecart[i]))+'</small></div><b>'+esc(changes[i]?signedMoney(changes[i]):'Inchangée')+'</b></div>'});
+    html+='<p class="point-result">Seule cette échéance est ajustée. Le tarif futur reste inchangé.</p>';
+   }else html+='<p class="point-result">Contributions inchangées'+(s.mode==='Partiel'?' · règlement partiel.':'.')+'</p>';
+   if(before.prevue!=null&&after.prevue!=null&&before.prevue!==after.prevue)html+=line('Fin prévue avec virements initiaux',money(after.prevue));
+   if(before.fin!==after.fin)html+=line('Fin après régularisation',money(after.fin));
+  }else if(s.mode==='Définitif'&&s.different)html+='<p class="point-message">Calcul de l’ajustement des contributions par l’API.</p>';
+  box.innerHTML=html;
+ }
+ // Le jeton, l'identifiant et le bilan détaillé proviennent d'une simulation serveur sans écriture.
+ // Le calcul local ne sert qu'à afficher instantanément le mouvement bancaire et le reste.
+ async function simulate(s,a,fingerprint){
+  if(!active()||fingerprint!==wantedKey)return;
+  const ctl=new AbortController();controller=ctl;
+  const timeout=setTimeout(()=>ctl.abort(),45000);
+  const r={mode:'simulation',id:crypto.randomUUID(),revision,action:a};
+  status('Vérification de l’impact…');
+  try{
+   const res=await fetch('https://script.google.com/macros/s/'+api+'/exec',{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',signal:ctl.signal,body:JSON.stringify({...r,cle:key})});
+   if(!res.ok)throw Error('Simulation indisponible.');
+   const x=await res.json();
+   if(!active()||controller!==ctl||fingerprint!==wantedKey)return;
+   if(x.conflit||x.dejaValide){if(!x.data)throw Error('Compte modifié. Actualise les données.');dispose();return conflict(x,r)}
+   if(x.erreur){
+    if(x.erreur.includes('Montant identique le même jour')&&!a.doublon){forcedDuplicate=s.key;el('doublon').checked=false;wantedKey=null;sync();return}
+    if(x.erreur.includes('Date bancaire antérieure')&&!a.horsOuverture){forcedOld=a.date;el('horsOuverture').checked=false;wantedKey=null;sync();return}
+    throw Error(x.erreur);
+   }
+   const v=x.avant,z=x.apres;
+   const validBilan=y=>y&&y.cycle===cycle&&[y.banque,y.fin,...(y.cible||[]),...(y.ecart||[])].every(Number.isSafeInteger)&&y.cible?.length===2&&y.ecart?.length===2&&Array.isArray(y.restes)&&y.restes.every(q=>Array.isArray(q)&&Number.isSafeInteger(q[2]))&&(y.prevue==null||Number.isSafeInteger(y.prevue));
+   if(typeof x.token!=='string'||!x.token||!validBilan(v)||!validBilan(z)||v.banque!==b.banque||v.restes.find(q=>q[0]===operationId)?.[2]!==rest(o)||v.cible.some((n,i)=>n!==b.cible[i]||v.ecart[i]!==b.ecart[i])||z.banque-v.banque!==s.signed||Math.abs(z.restes.find(q=>q[0]===operationId)?.[2]||0)!==s.afterRemaining||z.cible.reduce((n,x,i)=>n+x-v.cible[i],0)!==(s.mode==='Définitif'?Math.sign(s.planned)*(s.remaining-s.n):0))throw Error('Simulation incohérente. Actualise ou réessaie.');
+   // Pour un débit supérieur, la contribution augmente. Pour un crédit supérieur, elle diminue.
+   verified={request:r,token:x.token,fingerprint};updatePreview(s,x);status('Impact vérifié');submitButton.disabled=false;
+  }catch(err){
+   if(active()&&controller===ctl&&fingerprint===wantedKey){verified=null;submitButton.disabled=true;status(ctl.signal.aborted?'Simulation interrompue. Réessaie.':err.message||'Simulation indisponible. Réessaie.',true,true)}
+  }finally{clearTimeout(timeout);if(controller===ctl)controller=null}
+ }
+ function sync(){
+  if(!active())return;
+  let s=state();
+  if(lastInput!==null&&lastInput!==s.key){el('doublon').checked=false;el('horsOuverture').checked=false;forcedDuplicate='';forcedOld=''}
+  lastInput=s.key;
+  const radios=form.querySelectorAll('input[name="reglement"]');
+  if(!s.lower){radios.forEach(r=>{r.checked=false;r.disabled=true})}
+  else {radios.forEach(r=>r.disabled=r.value==='Définitif'&&o[4]==='Libre');if(o[4]==='Libre')radios.forEach(r=>{if(r.disabled)r.checked=false})}
+  s=state();node('#point-choice').hidden=!s.lower;
+  node('#point-context').textContent=s.n===null?'Indique un montant positif.':!s.validDate?'Vérifie la date bancaire réelle.':s.freeBlocked?'Répartition libre : l’écart définitif nécessite une correction explicite de la répartition.':s.lower&&!s.mode?'Il manque '+money(s.remaining-s.n)+'. Ce montant sera-t-il réglé plus tard ?':s.n>s.remaining?'Écart de '+money(s.n-s.remaining)+' : cette échéance sera ajustée au montant réel.':s.mode==='Partiel'?'Le reste demeurera en attente.':s.different?'Le montant réel clôturera cette échéance.':'Montant conforme au montant restant prévu.';
+  const duplicate=s.duplicates.length>0||forcedDuplicate===s.key,prior=s.prior||forcedOld===el('date').value;
+  node('#point-duplicate').hidden=!duplicate;el('doublon').disabled=!duplicate;el('doublon').required=duplicate;
+  if(!duplicate)el('doublon').checked=false;
+  node('#point-duplicate-detail').textContent=s.duplicates.length?'Mouvement(s) du même montant, à la même date : '+s.duplicates.map(f=>f[0]).join(' · '):'Un mouvement de même montant a été détecté à cette date.';
+  node('#point-old').hidden=!prior;el('horsOuverture').disabled=!prior;el('horsOuverture').required=prior;
+  if(!prior)el('horsOuverture').checked=false;
+  const allowed=s.n!==null&&s.validDate&&!!s.mode&&!s.freeBlocked&&(!duplicate||el('doublon').checked)&&(!prior||el('horsOuverture').checked);
+  const a=allowed?actionFor(s):null,fingerprint=a?JSON.stringify(a):null;
+  if(fingerprint===wantedKey&&verified?.fingerprint===fingerprint)return;
+  if(fingerprint===wantedKey&&fingerprint&&(timer||controller))return;
+  stopSimulation();verified=null;wantedKey=fingerprint;submitButton.disabled=true;updatePreview(s);
+  if(!allowed){status('');return}
+  status('Impact en cours de vérification…');
+  timer=setTimeout(()=>{timer=null;simulate(s,a,fingerprint)},650);
+ }
+ modal(o[0],()=>'<div class="point-scroll"><div class="point-summary"><div class="point-summary-head"><div><small>'+esc(initial===planned?(isDebit?'Débit prévu':'Recette prévue'):'Reste à pointer')+'</small><b>'+esc(money(initial))+'</b><small>'+esc(initial===planned?'Montant en attente':'Montant prévu : '+money(planned))+'</small></div>'+badge('À pointer','due')+'</div>'+
+ '<p class="point-meta">'+esc([who(o[4]),o[6]?'Prévu le '+date(o[6]):'',initial!==planned?'Déjà pointé : '+money(planned-initial):''].filter(Boolean).join(' · '))+'</p></div>'+
+ '<label>Montant réellement '+word+'<span class="point-amount"><input type="text" name="centimes" value="'+esc(num(initial))+'" required inputmode="decimal" placeholder="0,00"><span aria-hidden="true">'+esc(d.devise==='EUR'?'€':d.devise)+'</span></span></label>'+
+ day('date','Date bancaire',d.jour)+
+ '<fieldset class="point-choice" id="point-choice" hidden><legend>Comment traiter l’écart ?</legend><div class="point-options"><label class="point-option"><input type="radio" name="reglement" value="Partiel"><span>Règlement partiel<small>Le reste est encore attendu</small></span></label><label class="point-option"><input type="radio" name="reglement" value="Définitif"><span>Montant définitif<small>Ajuster cette échéance</small></span></label></div></fieldset>'+
+ '<p class="point-message" id="point-context"></p>'+
+ '<div class="point-warning" id="point-duplicate" hidden><b>Mouvement potentiellement déjà pointé</b><p id="point-duplicate-detail"></p><label><input type="checkbox" name="doublon"><span>J’ai vérifié : c’est un autre mouvement bancaire.</span></label></div>'+
+ '<div class="point-warning" id="point-old" hidden><b>Date antérieure à l’ouverture</b><p>Vérifie le relevé pour ne pas compter deux fois le montant.</p><label><input type="checkbox" name="horsOuverture"><span>Ce mouvement n’était pas inclus dans le solde d’ouverture.</span></label></div>'+
+ '<section class="point-preview" id="point-preview" aria-live="polite"></section><div class="point-status" id="point-status" role="status"></div><button type="button" class="plain" id="point-retry" hidden>Réessayer la simulation</button>'+
+ '<details class="point-other"><summary>Autres actions</summary>'+
+ (o[5]?line('Date réelle',date(o[5])):'')+(o[7]?line('Date source',date(o[7])):'')+line('Échéance totale',money(cents(o[1])))+
+ fs.map(f=>btn('Banque · '+esc(flowDate(f).label)+' › '+money(cents(f[1])),leave(()=>flux(f)),'soft')).join('')+
+ (grouped?btn('Règlement groupé',leave(()=>edit('Pointer',o)),'soft'):'')+btn('Corriger l’opération',leave(()=>edit('Corriger',o)),'soft')+(!fs.length?btn('Annuler l’opération',leave(()=>edit('Annuler',o)),'wide bad'):'')+'</details></div>',()=>{
+  const s=state(),a=actionFor(s),check=verified;
+  if(!check||check.fingerprint!==JSON.stringify(a)||check.request.revision!==d.revision||cycle!==d.cycle||!s.validDate||s.freeBlocked||s.n===null||!s.mode){wantedKey=null;sync();return}
+  if(pending){dispose();return retry()}
+  stopSimulation();submitButton.disabled=true;commit({...check.request,mode:'validation',token:check.token}).finally(()=>{if(active()&&!pending&&verified===check)submitButton.disabled=false});
+ },'Confirmer le pointage');
+ form=pop.querySelector('form');submitButton=form.querySelector('button.primary');submitButton.disabled=true;
+ pop.addEventListener('close',onClose);
+ el('centimes').addEventListener('input',sync);el('date').addEventListener('input',sync);el('date').addEventListener('change',sync);
+ form.querySelectorAll('input[name="reglement"]').forEach(r=>r.addEventListener('change',sync));el('doublon').addEventListener('change',sync);el('horsOuverture').addEventListener('change',sync);
+ node('#point-retry').addEventListener('click',()=>{wantedKey=null;sync()});
  sync();
 }
 function edit(type,o=null,i=null,values=null){
