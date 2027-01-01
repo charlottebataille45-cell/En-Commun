@@ -30,6 +30,36 @@
 .symbol svg{width:19px;height:19px}
 @media(max-width:370px){.movement .symbol{display:none}.tabs button{font-size:12px}.day .movement{padding:12px 9px}.movement{font-size:14px}.pill{font-size:11px}}
 .hero .proj{width:100%;margin:0;padding:12px 0 0;border-radius:0;background:transparent;color:white;font-size:14px;text-align:left}.proj strong{color:var(--l);white-space:nowrap}button.item span{min-width:0}
+
+/* Contribution : résumé, postes dépliables et action accessible sans tout parcourir. */
+.contrib-cycle{margin:0 0 12px;color:var(--m);font-size:13px;text-transform:capitalize}
+.contrib-hero{background:var(--g);color:white;border-radius:20px;padding:17px;margin:0 0 18px}
+.contrib-hero small{color:#d8eee5}
+.contrib-hero h3{font-size:30px;letter-spacing:-.7px;margin:3px 0 12px;font-variant-numeric:tabular-nums}
+.contrib-hero .line{border-color:#ffffff30;padding:7px 0}
+.contrib-hero .line:last-child{border:0;padding-bottom:0}
+.contrib-hero .row:first-child{margin-bottom:0}
+.contrib-section{margin:18px 0}
+.contrib-section h3{font-size:15px;margin-bottom:8px}
+.contrib-group{border-bottom:1px solid #e6ede8}
+.contrib-group summary,.contrib-group-static{margin:0;min-height:44px;padding:11px 0;display:grid;grid-template-columns:minmax(0,1fr) auto 16px;align-items:center;gap:8px;color:inherit;font-weight:600;list-style:none;font-size:14px}
+.contrib-group summary::-webkit-details-marker{display:none}
+.contrib-group summary:before{content:none}
+.contrib-group summary:after{content:'›';font-size:22px;line-height:1;color:var(--m);text-align:center;transition:transform .15s}
+.contrib-group[open] summary:after{transform:rotate(90deg)}
+.contrib-group summary:focus-visible{outline:2px solid var(--g);outline-offset:2px;border-radius:5px}
+.contrib-group b,.contrib-subtotal b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.contrib-group summary small{font-weight:400;font-size:12px}
+.contrib-detail{background:#f3f6f1;border-radius:12px;padding:2px 11px;margin:2px 0 10px}
+.contrib-detail .line{display:flex;align-items:flex-start;gap:9px;padding:11px 0}
+.contrib-detail .line span{flex:1;min-width:0}
+.contrib-detail .line:last-child{border:0}
+.contrib-detail small{font-size:12px;line-height:1.45;margin-top:3px}
+.contrib-subtotal{background:#e5f2e9;border-radius:12px;padding:11px 12px;margin:9px 0 0;font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700}
+.contrib-note{font-size:12px;margin:9px 0;color:var(--m)}
+.contrib-action{position:sticky;bottom:0;z-index:2;background:white;padding:10px 0 2px;box-shadow:0 -7px 12px #fff;margin-top:12px}
+.contrib-action .primary{margin:0}
+@media(max-width:365px){.contrib-group summary,.contrib-group-static{font-size:13px;gap:5px}.contrib-subtotal{font-size:13px}.contrib-hero h3{font-size:27px}}
 </style></head>
 <body><main id="root"></main><dialog id="pop" aria-labelledby="titre"></dialog><div id="wait" hidden><b>Synchronisation…</b></div>
 <script>
@@ -207,8 +237,87 @@ function home(){
  btn('<div class="row"><span>'+icon('cart')+' Courses</span><strong class="'+(left<0?'bad':'good')+'">'+money(left)+'</strong></div><div class="bar"><div style="width:'+Math.max(0,Math.min(100,n?(n-left)*100/n:100))+'%;'+(left<0?'background:#be4939':'')+'"></div></div><small>'+money(n-left)+' utilisés sur '+money(n)+' ›</small>',()=>go('Opérations','Courses'),'card pad')+
  '<div class="row"><h3>À suivre · '+w.length+'</h3>'+btn('Tout voir ›',()=>go('Opérations',w.some(upcoming)?(w.every(upcoming)?'À venir':'Toutes'):'En attente'),'plain')+'</div><div class="card">'+(w.slice(0,3).map(o=>item(o,true)).join('')||'<div class="item">Tout est réglé ✓</div>')+'</div>'+btn('Ouvrir le cycle de '+month(d.suivant),()=>edit('Ouvrir'),'soft')
 }
+// Ne jamais recalculer la répartition : seules les parts en centimes du bilan font foi.
+// L'API émet les trois lignes fixes, puis les opérations contributives dans leur
+// ordre source, puis les éventuels arrondis globaux. On contrôle cet appariement
+// sur le libellé ET le montant total (les doublons restent à leur place).
+function contributionBreakdown(data,bilan,i){
+ const lines=bilan.lignes,groups={charges:[],courses:[],recettes:[],depenses:[],credits:[],ouverture:[],arrondis:[],inconnues:[]};
+ const sum=rows=>rows.reduce((n,r)=>n+r.amount,0);
+ const totalOk=[0,1].every(j=>lines.reduce((n,l)=>n+l[j+1],0)===bilan.cible[j]);
+ const ops=(data.operations||[]).filter(o=>!['Report','Courses','Retour courses'].includes(o[2])&&cents(o[1])!==0);
+ const headOk=['Report individuel','Régularisation commune','Budget courses'].every((name,j)=>lines[j]?.[0]===name);
+ const match=(l,o)=>l&&l[0]===o[0]&&l[1]+l[2]===-cents(o[1]);
+ const tail=lines.slice(3+ops.length);
+ const valid=headOk&&totalOk&&lines.length>=3+ops.length&&ops.every((o,j)=>match(lines[j+3],o))&&tail.every(l=>l[0]==='Arrondi global'&&l[1]+l[2]===0);
+ const row=(l,o=null)=>({name:l[0],amount:l[i+1],parts:l.slice(1,3),operation:o});
+ if(!valid){
+  groups.inconnues=lines.filter(l=>l[i+1]!==0).map(l=>row(l));
+  return {groups,sum,valid,totalOk};
+ }
+ groups.ouverture.push(row(lines[1]),row(lines[0]));
+ groups.courses.push(row(lines[2]));
+ ops.forEach((o,j)=>{
+  // Un décompte exceptionnel n'est pas une échéance habituelle, même s'il est lié à une série.
+  const scheduled=isScheduled(o)&&!String(o[13]).includes('/reg/');
+  const credit=cents(o[1])>0;
+  groups[scheduled?(credit?'recettes':'charges'):(credit?'credits':'depenses')].push(row(lines[j+3],o));
+ });
+ groups.arrondis=tail.map(l=>row(l));
+ return {groups,sum,valid,totalOk};
+}
+const contributionMoney=(n,signed=false)=>(signed&&n>0?'+':'')+money(n);
+function contributionDetail(r,i){
+ const o=r.operation;
+ let meta='';
+ if(o){
+  const stamp=o[5]?'Date réelle : '+date(o[5]):o[7]?'Date source : '+date(o[7]):o[6]?'Date prévue : '+date(o[6]):'';
+  const allocation=o[4]==='Commun'?'Commun':o[4]==='Libre'?'Répartition libre':'Individuel · '+who(o[4]);
+  const status=upcoming(o)?'À venir':rest(o)?'En attente':'Réglé';
+  meta=(o[1]>0?'Crédit compte : ':'Débit compte : ')+money(Math.abs(cents(o[1])))+' · '+allocation;
+  if(o[4]==='Commun'||o[4]==='Libre')meta+=' · Part '+d.noms[1-i]+' : '+money(r.parts[1-i]);
+  meta=esc((stamp?stamp+' · ':'')+status)+'<br>'+esc(meta);
+ }else if(r.name==='Régularisation commune'){
+  meta='Solde d’ouverture ajusté des versements déjà inclus et des reports.';
+ }else if(r.name==='Report individuel'){
+  meta='Régularisation individuelle issue du cycle précédent.';
+ }else if(r.name==='Budget courses'){
+  meta='Part de l’enveloppe courses, indépendamment des achats déjà réalisés.';
+ }else if(r.name==='Arrondi global'){
+  meta='Ajustement de centimes calculé par l’API pour respecter la répartition.';
+ }
+ return '<div class="row line"><span>'+esc(r.name)+(meta?'<small>'+meta+'</small>':'')+'</span><b class="'+(r.amount<0?'good':'')+'">'+esc(contributionMoney(r.amount,true))+'</b></div>';
+}
+function contributionGroup(title,rows,i,signed=false){
+ const visible=rows.filter(r=>r.amount!==0),n=rows.reduce((a,r)=>a+r.amount,0);
+ const head='<span>'+esc(title)+(visible.length?'<small>'+visible.length+' élément'+(visible.length>1?'s':'')+'</small>':'')+'</span><b class="'+(n<0?'good':'')+'">'+esc(contributionMoney(n,signed))+'</b>';
+ if(!visible.length)return '<div class="contrib-group"><div class="contrib-group-static">'+head+'<span></span></div></div>';
+ return '<details class="contrib-group"><summary>'+head+'</summary><div class="contrib-detail">'+visible.map(r=>contributionDetail(r,i)).join('')+'</div></details>';
+}
 function contribution(i){
- modal(d.noms[i],()=>'<p>Calcul de la contribution de '+month(d.cycle)+'</p>'+b.lignes.filter(l=>l[i+1]).map(l=>line(l[0],money(l[i+1]))).join('')+line('Contribution',money(b.cible[i]))+line('Déjà versé',money(b.paid[i]))+line('Compensé',money(b.comp[i]))+line(b.credit[i]?'Trop versé':'Reste à verser',money(b.credit[i]||b.du[i]))+line('Avance sur le prochain cycle',money(b.avance[i]))+btn('Enregistrer un virement',()=>edit('Versement',null,i),'primary'))
+ const {groups:g,sum,valid,totalOk}=contributionBreakdown(d,b,i);
+ const current=sum(g.charges)+sum(g.courses)+sum(g.recettes);
+ const extra=sum(g.depenses)+sum(g.credits),previous=sum(g.ouverture);
+ const subtotal=(title,n,signed=false)=>'<div class="contrib-subtotal"><span>'+esc(title)+'</span><b>'+esc(contributionMoney(n,signed))+'</b></div>';
+ const section=(title,body)=>'<section class="contrib-section"><h3>'+esc(title)+'</h3>'+body+'</section>';
+ const title=b.credit[i]?'Trop versé':b.du[i]?'Reste à verser':'À jour';
+ modal(d.noms[i],()=>'<p class="contrib-cycle">Cycle de '+esc(month(d.cycle))+'</p>'+
+ '<div class="contrib-hero"><small>'+title+'</small><h3>'+esc(money(b.credit[i]||b.du[i]))+'</h3>'+
+ line('Contribution totale',money(b.cible[i]))+line('Déjà versé',money(b.paid[i]))+line('Compensations (avances déduites)',money(b.comp[i]))+'</div>'+
+ (valid?section('Budget courant du cycle',
+  contributionGroup('Charges récurrentes',g.charges,i)+contributionGroup('Budget courses',g.courses,i)+contributionGroup('Recettes récurrentes',g.recettes,i)+subtotal('Contribution courante',current))+
+ section('Opérations supplémentaires',
+  contributionGroup('Dépenses ponctuelles',g.depenses,i,true)+contributionGroup('Recettes ponctuelles',g.credits,i,true)+subtotal('Impact des opérations ajoutées',extra,true))+
+ section('Situation du cycle précédent',
+  contributionGroup('Régularisation commune',g.ouverture.slice(0,1),i,true)+
+  (g.ouverture[1].amount?contributionGroup('Report individuel',g.ouverture.slice(1),i,true):'')+
+  subtotal('Impact du cycle précédent',previous,true))+
+ (g.arrondis.some(r=>r.amount)?section('Ajustement de répartition',contributionGroup('Arrondis globaux',g.arrondis,i,true)):'')+
+ subtotal('Contribution totale',b.cible[i]):
+ '<p class="contrib-note">'+(totalOk?'Classement automatique indisponible : les lignes originales du calcul sont conservées.':'Le détail transmis ne correspond pas à la contribution. Le total affiché provient de l’API.')+'</p>'+
+ contributionGroup('Détail transmis par l’API',g.inconnues,i,true)+subtotal('Contribution totale',b.cible[i]))+
+ (b.avance[i]?line('Avance réservée au prochain cycle',money(b.avance[i]))+'<p class="contrib-note">Cette somme finance le cycle suivant, pas le cycle affiché.</p>':'')+
+ '<div class="contrib-action">'+btn('Enregistrer un virement',()=>edit('Versement',null,i),'primary')+'</div>')
 }
 function ledger(){
  const futureCount=d.operations.filter(upcoming).length;
