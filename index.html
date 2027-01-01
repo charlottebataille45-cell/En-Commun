@@ -188,6 +188,51 @@
 .point-other summary{margin:5px 0;min-height:40px;padding:8px 0;font-size:13px}
 .point-other button{white-space:normal;overflow-wrap:anywhere;font-size:14px}
 @media(max-width:365px){#pop[open]:has(>form>.point-scroll){padding-inline:11px}.point-summary,.point-preview{padding:10px}.point-summary-head b{font-size:24px}.point-bank b{font-size:20px}}
+/* Saisie des opérations nouvelles, sans modifier les autres fenêtres. */
+#pop[open]:has(>form>.entry-scroll){display:flex;flex-direction:column;width:min(100%,540px);max-width:100%;height:auto;max-height:92vh;max-height:92dvh;min-width:0;padding:12px 15px 0;overflow:hidden}
+#pop[open]:has(>form>.entry-scroll)>.row{flex:none;min-width:0;margin:0;padding:0 0 4px;border-bottom:1px solid #e6ede8}
+#pop[open]:has(>form>.entry-scroll)>.row h2{flex:1;min-width:0;overflow-wrap:anywhere}
+#pop[open]:has(>form>.entry-scroll)>.row button{flex:none;min-width:44px;min-height:44px}
+#pop[open]:has(>form>.entry-scroll)>form{display:flex;flex-direction:column;flex:0 1 auto;min-height:0;min-width:0;max-width:100%;overflow:hidden;margin:0}
+#pop[open]:has(>form>.entry-scroll)>form>.primary{flex:none;margin:7px 0 calc(10px + env(safe-area-inset-bottom));min-height:48px;white-space:normal;overflow-wrap:anywhere;padding:10px 12px}
+#pop[open]:has(>form>.entry-scroll)>form>#err{flex:none;max-height:74px;overflow:auto}
+.entry-scroll{flex:0 1 auto;min-height:0;min-width:0;width:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:7px 1px 5px}
+.entry-scroll [hidden]{display:none!important}
+.entry-scroll label{font-size:13px;margin:8px 0;min-width:0}
+.entry-scroll label input,.entry-scroll label select{padding:9px 10px;min-height:44px;margin-top:4px;border-radius:12px;max-width:100%}
+.entry-amount{display:block;position:relative}
+.entry-amount input{font-size:25px;padding-right:55px!important;font-weight:750}
+.entry-amount span{position:absolute;right:13px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--m)}
+.entry-available{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#eff5f0;padding:9px 11px;border-radius:12px;font-size:13px;margin:0 0 8px;min-width:0}
+.entry-available span{min-width:0;overflow-wrap:anywhere}
+.entry-available b{font-size:18px;text-align:right;max-width:55%;overflow-wrap:anywhere}
+.entry-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;min-width:0}
+.entry-controls label{margin:3px 0}
+.entry-controls input,.entry-controls select{font-size:14px}
+.entry-suggestions{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 4px;min-width:0}
+.entry-suggestions button{font-size:12px;min-height:34px;padding:5px 9px;border-radius:20px;background:#eef4f0;color:var(--g);max-width:100%;overflow-wrap:anywhere;text-align:left}
+.entry-more{border-top:1px solid #e6ede8;margin-top:9px}
+.entry-more summary{margin:3px 0;padding:8px 0;min-height:40px;font-size:13px}
+.entry-impact{background:#e5f2e9;border-radius:16px;padding:11px 12px;margin:10px 0 4px;min-width:0;overflow-wrap:anywhere}
+.entry-impact h3{font-size:14px;margin:0 0 6px}
+.entry-impact .entry-main{font-size:28px;line-height:1.2;letter-spacing:-.7px;font-weight:750;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;margin:2px 0 5px}
+.entry-impact .entry-meter{height:8px;background:#c9dfd4;border-radius:9px;overflow:hidden;margin:6px 0 4px}
+.entry-impact .entry-meter div{background:var(--g);height:100%;border-radius:9px}
+.entry-impact .entry-meter.over div{background:#a73524}
+.entry-impact .entry-line{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;border-top:1px solid #cfe3d6;padding:7px 0;min-width:0;font-size:13px}
+.entry-impact .entry-line span,.entry-impact .entry-line>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.entry-impact .entry-line b{flex:0 1 auto;max-width:53%;min-width:0;text-align:right;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.entry-impact .entry-line small{font-size:11px;margin-top:2px}
+.entry-impact .entry-msg{font-size:12px;margin:7px 0 0;color:#125f4d}
+.entry-impact .entry-alert{font-size:12px;background:#fff2df;color:#865006;padding:8px;border-radius:9px;margin:6px 0}
+.entry-warning{background:#fff2df;color:#865006;border-radius:12px;padding:10px;font-size:13px;margin:8px 0;overflow-wrap:anywhere}
+.entry-warning p{margin:4px 0;font-size:12px;color:inherit}
+.entry-warning label{display:flex;gap:8px;align-items:flex-start;color:inherit;margin:7px 0 0}
+.entry-warning input[type=checkbox]{flex:none;margin:1px 0 0;min-height:20px;padding:0}
+.entry-status{font-size:12px;color:var(--m);margin:7px 0 0;overflow-wrap:anywhere}
+.entry-status.bad{color:#a73524}
+.entry-changed{color:#865006;font-size:12px;margin:6px 0}
+@media(max-width:365px){#pop[open]:has(>form>.entry-scroll){padding-inline:11px}.entry-controls{grid-template-columns:1fr}.entry-impact{padding:10px}.entry-impact .entry-main{font-size:26px}}
 </style></head>
 <body><main id="root"></main><dialog id="pop" aria-labelledby="titre"></dialog><div id="wait" hidden><b>Synchronisation…</b></div>
 <script>
@@ -790,9 +835,184 @@ function pointageForm(o){
  node('#point-retry').addEventListener('click',()=>{wantedKey=null;sync()});
  sync();
 }
+// Nouveau parcours de saisie : le serveur simule et calcule tous les impacts.
+const entryTypes=['Courses','Retour courses','Dépense','Recette','Personnel'];
+const entryNames={Courses:'Ajouter des courses','Retour courses':'Remboursement de courses',Dépense:'Ajouter une dépense',Recette:'Ajouter une recette',Personnel:'Ajouter un achat personnel'};
+const entryNormalize=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase().replace(/\s+/g,' ');
+function entrySuggestions(type,query,operations){
+ const q=entryNormalize(query),found=new Map();
+ operations.filter(o=>o[2]===type&&o[12]==='Actif').slice().sort((a,b)=>iso(b[5]).localeCompare(iso(a[5]))).forEach(o=>{
+  const k=entryNormalize(o[0]);if(k&&k!==q&&(!q||k.includes(q))&&!found.has(k))found.set(k,o[0]);
+ });
+ return [...found.values()].slice(0,3);
+}
+function entryState(type,values,data){
+ const credit=['Recette','Retour courses'].includes(type),groceries=type.includes('ourses'),advanceAllowed=['Dépense','Courses'].includes(type);
+ const libelle=String(values.libelle||'').trim(),groupe=String(values.groupe||'').trim(),day=values.date||'',mode=values.mode||'joint';
+ const qui=groceries?'Commun':values.qui||'',payeur=advanceAllowed&&['A','B'].includes(mode)?mode:'',attente=mode==='attente';
+ const banked=mode==='joint',bank=banked?(values.banque||day):'',validDate=t=>typeof t==='string'&&/^\d{4}-\d\d-\d\d$/.test(t)&&Number.isFinite(Date.parse(t))&&new Date(t).toISOString().slice(0,10)===t&&t<=data.jour;
+ let n=null;try{const v=parse(String(values.centimes||''));if(Number.isSafeInteger(v)&&v>0&&v<=9999999999)n=v}catch{}
+ const signed=n===null?null:(credit?1:-1)*n;
+ const validMode=banked||attente||!!payeur,validQui=groceries||(type==='Personnel'?['A','B'].includes(qui):['A','B','Commun'].includes(qui));
+ const duplicates=[];
+ if(n!==null&&validDate(day)&&libelle){
+  for(const o of data.operations||[])if(o[12]==='Actif'&&iso(o[5])===day&&cents(o[1])===signed&&entryNormalize(o[0])===entryNormalize(libelle))duplicates.push({label:o[0],date:day,id:o[13]});
+  if(banked&&validDate(bank))for(const f of data.flux||[])if(f[8]==='Actif'&&iso(f[2])===bank&&cents(f[1])===signed&&!duplicates.some(o=>o.id===f[11]))duplicates.push({label:f[0],date:bank,id:f[11]||f[9]});
+ }
+ const prior=banked&&validDate(bank)&&!!data.debutCycle&&bank<data.debutCycle;
+ const valid=n!==null&&!!libelle&&libelle.length<=180&&groupe.length<=180&&validDate(day)&&(!banked||validDate(bank))&&validQui&&validMode;
+ const a={type,libelle,centimes:n,date:day,qui};
+ if(groupe)a.groupe=groupe;
+ if(banked&&values.banque)a.banque=values.banque;
+ if(payeur)a.payeur=payeur;if(attente)a.attente=true;
+ return {valid,credit,groceries,n,signed,mode,banked,bank,payeur,attente,prior,duplicates,a,key:JSON.stringify(a)};
+}
+function entryForm(type,values=null){
+ if(pending)return retry();
+ const credit=['Recette','Retour courses'].includes(type),groceries=type.includes('ourses'),advanceAllowed=['Dépense','Courses'].includes(type),personal=type==='Personnel';
+ let cycle=d.cycle,revision=d.revision,form,submitButton,timer=null,controller=null,verified=null,wantedKey=null,lastInput=null,forcedDuplicate='',forcedOld='',disposed=false,reloaded=false,conflicts=0;
+ const el=n=>form.elements.namedItem(n),node=s=>form.querySelector(s),active=()=>!disposed&&pop.open&&form.isConnected;
+ const read=()=>Object.fromEntries(['centimes','libelle','date','mode','qui','banque','groupe'].map(k=>[k,el(k)?.value||'']));
+ const state=()=>entryState(type,read(),d);
+ const initial=values?.centimes!=null?(typeof values.centimes==='number'?num(values.centimes):String(values.centimes)):'';
+ const initialMode=advanceAllowed&&['A','B'].includes(values?.payeur)?values.payeur:values?.attente?'attente':'joint';
+ const initialQui=values?.qui||(personal?'':'Commun');
+ const signedMoney=n=>(n>0?'+':'')+money(n);
+ const netText=n=>n<0?'Trop-versé : '+money(-n):n>0?'Reste à verser : '+money(n):'À jour';
+ const option=(value,label,current)=>'<option value="'+esc(value)+'"'+(value===current?' selected':'')+'>'+esc(label)+'</option>';
+ const dropdown=(label,name,opts,current)=>'<label>'+esc(label)+'<select name="'+name+'" required>'+opts.map(([v,l])=>option(v,l,current)).join('')+'</select></label>';
+ const entryLine=(l,v,sub='')=>'<div class="entry-line"><div>'+esc(l)+(sub?'<small>'+esc(sub)+'</small>':'')+'</div><b>'+esc(v)+'</b></div>';
+ function stop(){clearTimeout(timer);timer=null;if(controller){controller.abort();controller=null}}
+ function dispose(){disposed=true;stop();pop.removeEventListener('close',onClose)}
+ function onClose(){if(!pop.open||!form.isConnected){dispose();if(reloaded&&!pop.open&&!busy&&d.revision===revision)render()}}
+ function status(msg,bad=false,retry=false){node('#entry-status').textContent=msg;node('#entry-status').className='entry-status'+(bad?' bad':'');node('#entry-retry').hidden=!retry}
+ function checks(s){
+  const duplicate=s.duplicates.length>0||forcedDuplicate===s.key,prior=s.prior||forcedOld===s.key;
+  return {duplicate,prior};
+ }
+ function actionFor(s){
+  const a={...s.a},c=checks(s);
+  if(c.duplicate&&el('doublon').checked)a.doublon=true;
+  if(c.prior&&el('horsOuverture').checked)a.horsOuverture=true;
+  return a;
+ }
+ function drawAvailable(){
+  const av=node('#entry-available');
+  if(groceries){av.innerHTML='<span>Budget courses disponible · '+esc(month(d.cycle))+'</span><b>'+esc(money(b.courses))+'</b>';av.hidden=false}
+ }
+ function draw(s,x=null){
+  const target=node('#entry-impact');
+  if(!x){target.hidden=true;return}
+  const a=x.avant,z=x.apres;let out='<h3>Après enregistrement</h3>';
+  if(groceries){
+   const cap=budget(),used=cap-z.courses,pct=cap>0?Math.max(0,Math.round(used/cap*100)):null;
+   out+='<small>'+esc(z.courses<0?'Dépassement du budget courses':'Budget courses restant')+'</small><div class="entry-main'+(z.courses<0?' bad':' good')+'">'+esc(money(Math.abs(z.courses)))+'</div>';
+   if(pct!==null)out+='<div class="entry-meter'+(z.courses<0?' over':'')+'"><div style="width:'+Math.min(100,pct)+'%"></div></div><small>'+esc(money(used)+' utilisés sur '+money(cap)+' · '+pct+' %')+'</small>';
+   if(z.courses<0)out+='<p class="entry-alert">Budget dépassé de '+esc(money(-z.courses))+'. Les contributions prévues ne sont pas augmentées automatiquement.</p>';
+   else if(cap>0&&z.courses<=cap*.15)out+='<p class="entry-alert">Il reste au plus 15 % du budget courses.</p>';
+  }
+  if(s.payeur){
+   const amount=Math.abs(z.restes.find(q=>q[0]===x.id)?.[2]||0);
+   out+=entryLine('À rembourser à '+who(s.payeur),money(amount),'Remboursement ou déduction à enregistrer séparément.');
+  }else if(s.attente)out+=entryLine(s.credit?'Recette à pointer':'Dépense à pointer',money(s.n),'Le mouvement bancaire n’est pas encore enregistré.');
+  out+=entryLine('Solde bancaire pointé',money(z.banque),z.banque!==a.banque?signedMoney(z.banque-a.banque):'Inchangé');
+  const changes=z.cible.map((n,i)=>n-a.cible[i]);
+  if(changes.some(Boolean)){
+   out+='<h3 style="margin-top:9px">Contributions du cycle</h3>';
+   d.noms.forEach((name,i)=>{if(changes[i]||z.ecart[i]!==a.ecart[i])out+=entryLine(name,changes[i]?signedMoney(changes[i]):'Inchangée',netText(z.ecart[i]))});
+  }else out+='<p class="entry-msg">Contributions inchangées.</p>';
+  if(a.prevue!=null&&z.prevue!=null&&(z.prevue!==a.prevue||z.prevue<0))out+=entryLine('Fin prévue avec virements initiaux',money(z.prevue),z.prevue!==a.prevue?signedMoney(z.prevue-a.prevue):'');
+  if(z.fin!==a.fin||z.fin<0)out+=entryLine('Fin après régularisation',money(z.fin),z.fin!==a.fin?signedMoney(z.fin-a.fin):'');
+  if(z.fin<0)out+='<p class="entry-alert">Le solde de fin de cycle prévu est négatif après régularisation.</p>';
+  target.innerHTML=out;target.hidden=false;
+ }
+ // Révision et jeton serveur : aucune validation ne peut utiliser une simulation périmée ou une ancienne saisie.
+ async function simulate(s,a,fingerprint){
+  if(!active()||fingerprint!==wantedKey)return;
+  const ctl=new AbortController();controller=ctl;
+  const timeout=setTimeout(()=>ctl.abort(),45000);
+  const r={mode:'simulation',id:crypto.randomUUID(),revision,action:a};
+  status('Calcul de l’impact…');
+  try{
+   const res=await fetch('https://script.google.com/macros/s/'+api+'/exec',{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',signal:ctl.signal,body:JSON.stringify({...r,cle:key})});
+   if(!res.ok)throw Error('Simulation indisponible.');
+   const x=await res.json();
+   if(!active()||controller!==ctl||fingerprint!==wantedKey)return;
+   if(x.conflit){
+    if(!x.data)throw Error('Compte modifié. Actualise les données.');
+    if(x.data.cycle!==cycle){dispose();return conflict(x,r)}
+    if(++conflicts>2)throw Error('Le compte change trop rapidement. Réessaie.');
+    accept(x.data);revision=d.revision;reloaded=true;verified=null;wantedKey=null;lastInput=null;forcedDuplicate='';forcedOld='';el('doublon').checked=false;el('horsOuverture').checked=false;
+    node('#entry-changed').hidden=false;drawAvailable();sync();return;
+   }
+   if(x.dejaValide)throw Error('Identifiant déjà utilisé. Actualise les données.');
+   if(x.erreur){
+    if(/Cette opération existe déjà|Montant identique le même jour/.test(x.erreur)&&!a.doublon){forcedDuplicate=s.key;el('doublon').checked=false;wantedKey=null;sync();return}
+    if(x.erreur.includes('Date bancaire antérieure')&&!a.horsOuverture){forcedOld=s.key;el('horsOuverture').checked=false;wantedKey=null;sync();return}
+    throw Error(x.erreur);
+   }
+   const v=x.avant,z=x.apres;
+   const valid=y=>y&&y.cycle===cycle&&[y.banque,y.fin,y.courses,...(y.cible||[]),...(y.ecart||[])].every(Number.isSafeInteger)&&y.cible?.length===2&&y.ecart?.length===2&&Array.isArray(y.restes)&&y.restes.every(q=>Array.isArray(q)&&Number.isSafeInteger(q[2]))&&(y.prevue==null||Number.isSafeInteger(y.prevue));
+   if(typeof x.token!=='string'||!x.token||!valid(v)||!valid(z)||v.banque!==b.banque||v.courses!==b.courses||v.cible.some((n,i)=>n!==b.cible[i]||v.ecart[i]!==b.ecart[i])||z.banque-v.banque!==(s.banked?s.signed:0)||(groceries&&z.courses-v.courses!==s.signed)||((s.payeur||s.attente)&&z.restes.find(q=>q[0]===r.id)?.[2]!==s.signed))throw Error('Simulation incohérente. Actualise ou réessaie.');
+   verified={request:r,token:x.token,fingerprint};draw(s,{...x,id:r.id});status('Impact vérifié');submitButton.disabled=false;conflicts=0;
+  }catch(err){if(active()&&controller===ctl&&fingerprint===wantedKey){verified=null;submitButton.disabled=true;status(ctl.signal.aborted?'Simulation interrompue. Réessaie.':err.message||'Simulation indisponible. Réessaie.',true,true)}}
+  finally{clearTimeout(timeout);if(controller===ctl)controller=null}
+ }
+ function sync(){
+  if(!active())return;
+  const banked=el('mode').value==='joint';node('#entry-bank-date').hidden=!banked;el('banque').disabled=!banked;
+  const s=state();
+  if(lastInput!==null&&lastInput!==s.key){el('doublon').checked=false;el('horsOuverture').checked=false;forcedDuplicate='';forcedOld=''}
+  lastInput=s.key;
+  const c=checks(s);
+  node('#entry-duplicate').hidden=!c.duplicate;el('doublon').disabled=!c.duplicate;el('doublon').required=c.duplicate;
+  if(!c.duplicate)el('doublon').checked=false;
+  node('#entry-dups').textContent=s.duplicates.length?s.duplicates.map(o=>o.label+' · '+date(o.date)+' · '+money(s.signed)).join(' / '):'Une écriture similaire a été détectée par le serveur.';
+  node('#entry-prior').hidden=!c.prior;el('horsOuverture').disabled=!c.prior;el('horsOuverture').required=c.prior;
+  if(!c.prior)el('horsOuverture').checked=false;
+  const allowed=s.valid&&(!c.duplicate||el('doublon').checked)&&(!c.prior||el('horsOuverture').checked);
+  const a=allowed?actionFor(s):null,fingerprint=a?JSON.stringify(a):null;
+  submitButton.textContent=s.n===null?'Enregistrer':('Enregistrer · '+money(s.n));
+  if(fingerprint===wantedKey&&verified?.fingerprint===fingerprint)return;
+  if(fingerprint===wantedKey&&fingerprint&&(timer||controller))return;
+  stop();verified=null;wantedKey=fingerprint;submitButton.disabled=true;draw(s);
+  if(!allowed){status(!s.valid?'Complète le montant, le libellé et les champs obligatoires.':'Vérifie les informations signalées ci-dessus.');return}
+  status('Calcul de l’impact…');timer=setTimeout(()=>{timer=null;simulate(s,a,fingerprint)},650);
+ }
+ function suggestions(){
+  const list=entrySuggestions(type,el('libelle').value,d.operations||[]),box=node('#entry-suggestions');
+  box.innerHTML=list.map((label,j)=>'<button type="button" class="entry-suggest" data-entry-suggest="'+j+'">'+esc(label)+'</button>').join('');
+  box.hidden=!list.length;box.onclick=e=>{const target=e.target.closest('button[data-entry-suggest]');if(!target)return;const value=list[Number(target.dataset.entrySuggest)];if(value){el('libelle').value=value;suggestions();sync()}};
+ }
+ modal(entryNames[type],()=>'<div class="entry-scroll">'+
+ '<div class="entry-available" id="entry-available" hidden></div>'+
+ '<label>'+esc(credit?'Montant reçu ou attendu':'Montant de l’achat')+'<span class="entry-amount"><input type="text" name="centimes" inputmode="decimal" required placeholder="0,00" value="'+esc(initial)+'"><span aria-hidden="true">'+esc(d.devise==='EUR'?'€':d.devise)+'</span></span></label>'+
+ field('Libellé','libelle',values?.libelle||'','text','required maxlength="180" autocomplete="off" placeholder="'+esc(groceries?'Ex. Leclerc Drive':credit?'Ex. Remboursement':'Ex. Restaurant')+'"')+
+ '<div class="entry-suggestions" id="entry-suggestions" hidden></div>'+
+ '<div class="entry-controls">'+day('date',credit?'Date de la recette':'Date d’achat',values?.date?iso(values.date):d.jour)+
+ dropdown(credit?'Encaissement':'Paiement','mode', [['joint',credit?'Compte joint · crédité':'Compte joint · débité'],['attente',credit?'À encaisser':'À débiter'],...(advanceAllowed?['A','B'].map(k=>[k,'Avancé par '+who(k)]):[])],initialMode)+'</div>'+
+ (groceries?'':dropdown(personal?'Achat de':'Répartition','qui',personal?[['','Choisir'],...['A','B'].map(k=>[k,who(k)])]:[['Commun','Commun'],...['A','B'].map(k=>[k,who(k)])],initialQui))+
+ '<details class="entry-more"'+(values?.banque||values?.groupe?' open':'')+'><summary>Autres options</summary><div id="entry-bank-date">'+day('banque','Date bancaire si différente',values?.banque?iso(values.banque):'',false)+'</div>'+field('Groupe (facultatif)','groupe',values?.groupe||'','text','maxlength="180"')+'</details>'+
+ '<div class="entry-warning" id="entry-duplicate" hidden><b>Opération potentiellement identique</b><p id="entry-dups"></p><label><input type="checkbox" name="doublon"><span>J’ai vérifié : c’est une autre opération.</span></label></div>'+
+ '<div class="entry-warning" id="entry-prior" hidden><b>Date bancaire antérieure à l’ouverture</b><p>Vérifie le relevé pour éviter un double comptage.</p><label><input type="checkbox" name="horsOuverture"><span>Ce mouvement n’était pas inclus dans le solde d’ouverture.</span></label></div>'+
+ '<p class="entry-changed" id="entry-changed" hidden>Le compte a changé depuis l’ouverture. L’impact est recalculé avec les dernières données.</p>'+
+ '<section class="entry-impact" id="entry-impact" aria-live="polite" hidden></section><div class="entry-status" id="entry-status" role="status"></div><button type="button" class="plain" id="entry-retry" hidden>Réessayer la simulation</button></div>',()=>{
+  const s=state(),c=checks(s),a=actionFor(s),check=verified;
+  if(!s.valid||(c.duplicate&&!el('doublon').checked)||(c.prior&&!el('horsOuverture').checked)||!check||check.fingerprint!==JSON.stringify(a)||check.request.revision!==d.revision||cycle!==d.cycle){wantedKey=null;sync();return}
+  if(pending){dispose();return retry()}
+  stop();submitButton.disabled=true;commit({...check.request,mode:'validation',token:check.token}).finally(()=>{if(active()&&!pending&&verified===check)submitButton.disabled=false});
+ },'Enregistrer');
+ form=pop.querySelector('form');submitButton=form.querySelector('button.primary');submitButton.disabled=true;pop.addEventListener('close',onClose);
+ ['centimes','date','mode','qui','banque','groupe'].forEach(k=>{if(el(k)){el(k).addEventListener('input',sync);el(k).addEventListener('change',sync)}});
+ el('libelle').addEventListener('input',()=>{suggestions();sync()});el('libelle').addEventListener('change',sync);
+ el('doublon').addEventListener('change',sync);el('horsOuverture').addEventListener('change',sync);
+ node('#entry-retry').addEventListener('click',()=>{conflicts=0;wantedKey=null;sync()});
+ drawAvailable();suggestions();sync();
+}
 function edit(type,o=null,i=null,values=null){
  if(pending)return retry();
  if(type==='Versement')return versementForm(i,values);
+ if(entryTypes.includes(type)&&!o)return entryForm(type,values);
  const fix=type==='Corriger',point=['Pointer','Déduction'].includes(type),remove=['Annuler','Dépointer'].includes(type),pay=['Versement','Avance','Retour personnel'].includes(type),fs=fix?linked(o):[],more=point&&type==='Pointer'&&!o[14]?waiting().filter(x=>!x[14]&&x!==o&&rest(x)*rest(o)>0):[];
  const options='<details><summary>Vérifications particulières</summary>'+check('Autre opération identique vérifiée','doublon')+check('Débit ou crédit antérieur non inclus dans le solde initial','horsOuverture')+'</details>';
  modal(type,()=>{
