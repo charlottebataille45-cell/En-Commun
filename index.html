@@ -233,6 +233,12 @@
 .entry-status.bad{color:#a73524}
 .entry-changed{color:#865006;font-size:12px;margin:6px 0}
 @media(max-width:365px){#pop[open]:has(>form>.entry-scroll){padding-inline:11px}.entry-controls{grid-template-columns:1fr}.entry-impact{padding:10px}.entry-impact .entry-main{font-size:26px}}
+/* Options conditionnelles de la saisie uniquement. */
+.entry-personal{border-radius:11px;background:#eff5f0;padding:7px 10px;margin:6px 0}
+.entry-personal label{display:flex;align-items:flex-start;gap:8px;margin:0}
+.entry-personal input[type=checkbox]{flex:none;width:20px;min-height:20px;height:20px;padding:0;margin:1px 0 0}
+.entry-personal small{font-weight:400;font-size:12px}
+.entry-paypal-info{border-radius:11px;background:#fff2df;color:#865006;padding:8px 10px;font-size:12px;margin:7px 0}
 </style></head>
 <body><main id="root"></main><dialog id="pop" aria-labelledby="titre"></dialog><div id="wait" hidden><b>Synchronisation…</b></div>
 <script>
@@ -313,7 +319,7 @@ function movement(name,n,kind,tags,fn,muted=false){
 function item(o,compact=false){
  const r=rest(o),future=upcoming(o),partial=!!r&&linked(o).length>0;
  const kind=future?'time':isScheduled(o)?'repeat':o[2].includes('ourses')?'cart':o[2]==='Personnel'?'person':o[1]<0?'out':'in';
- const status=future?badge('À venir','future'):r?badge(partial?'Reste à régler':o[14]?'À rembourser':'À pointer','due'):'';
+ const status=future?badge('À venir','future'):r?badge(o[8]===PAYPAL_TAG?(partial?'PayPal · reste à régler':'PayPal · à débiter'):partial?'Reste à régler':o[14]?'À rembourser':'À pointer','due'):o[8]===PAYPAL_TAG?badge('PayPal','neutral'):'';
  const stamp=compact?'<small>'+esc(date(whenOp(o)).slice(0,5)||'Sans date')+'</small>':'';
  return movement(o[0],r||cents(o[1]),kind,stamp+category(o)+status,()=>operation(o),future)
 }
@@ -532,12 +538,12 @@ function settings(){
 }
 function add(){
  if(pending)return retry();
- modal('Ajouter',()=>btn('＋ Charge récurrente',()=>newSeries(),'soft')+'<div class="grid">'+[['Courses','cart'],['Dépense','out'],['Personnel','person'],['Recette','in'],['Versement','pay'],['Retour personnel','in'],['Avance','time'],['Retour courses','cart']].map(([t,k])=>btn(icon(k)+({Personnel:'Achat perso',Avance:'Avance prochain cycle','Retour personnel':'Rembourser le compte'}[t]||t),()=>edit(t),'tile')).join('')+'</div>')
+ modal('Ajouter',()=>btn('＋ Charge récurrente',()=>newSeries(),'soft')+'<div class="grid">'+[['Courses','cart'],['Dépense','out'],['Recette','in'],['Versement','pay'],['Retour personnel','in'],['Avance','time'],['Retour courses','cart']].map(([t,k])=>btn(icon(k)+({Personnel:'Achat perso',Avance:'Avance prochain cycle','Retour personnel':'Rembourser le compte'}[t]||t),()=>edit(t),'tile')).join('')+'</div>')
 }
 function operation(o){
  if(canPointEcheance(o))return pointageForm(o);
  const fs=linked(o),r=rest(o);
- modal(o[0],()=>line(o[2],money(cents(o[1])))+line('Répartition',who(o[4]))+(o[5]?line('Date réelle',date(o[5])):'')+(o[7]?line('Date source',date(o[7])):'')+(o[6]?line('Date prévue',date(o[6])):'')+(o[14]?line('Avancé par',who(o[14])):'')+fs.map(f=>btn(esc(f[4]==='Déduction'?'Compensation':'Banque')+' · '+esc(flowDate(f).label)+' › '+money(cents(f[1])),()=>flux(f),'soft')).join('')+(r?line('En attente',money(r))+btn(o[14]?'Remboursé par le compte':'Pointer',()=>edit('Pointer',o),'primary')+(o[14]?btn('Déduire du virement',()=>edit('Déduction',o),'soft'):''):'')+(!['Inclus','Report'].includes(o[2])?btn('Corriger',()=>edit('Corriger',o),'soft')+(!fs.length?btn('Annuler l’opération',()=>edit('Annuler',o),'wide bad'):''):''))
+ modal(o[0],()=>line(o[2],money(cents(o[1])))+line('Répartition',who(o[4]))+(o[8]===PAYPAL_TAG?line('Paiement',r?'PayPal · débit à pointer':'PayPal'):'')+(o[5]?line('Date réelle',date(o[5])):'')+(o[7]?line('Date source',date(o[7])):'')+(o[6]?line('Date prévue',date(o[6])):'')+(o[14]?line('Avancé par',who(o[14])):'')+fs.map(f=>btn(esc(f[4]==='Déduction'?'Compensation':'Banque')+' · '+esc(flowDate(f).label)+' › '+money(cents(f[1])),()=>flux(f),'soft')).join('')+(r?line('En attente',money(r))+btn(o[14]?'Remboursé par le compte':'Pointer',()=>edit('Pointer',o),'primary')+(o[14]?btn('Déduire du virement',()=>edit('Déduction',o),'soft'):''):'')+(!['Inclus','Report'].includes(o[2])?btn('Corriger',()=>edit('Corriger',o),'soft')+(!fs.length?btn('Annuler l’opération',()=>edit('Annuler',o),'wide bad'):''):''))
 }
 function flux(f){
  const group=x=>x[12]||x[9],fs=d.flux.filter(x=>group(x)===group(f));
@@ -837,19 +843,20 @@ function pointageForm(o){
 }
 // Nouveau parcours de saisie : le serveur simule et calcule tous les impacts.
 const entryTypes=['Courses','Retour courses','Dépense','Recette','Personnel'];
+const PAYPAL_TAG='Paiement PayPal';
+const groceryFavorites=['Leclerc Drive','Carrefour Drive','Carrefour Ingré','Auchan','Lidl'];
 const entryNames={Courses:'Ajouter des courses','Retour courses':'Remboursement de courses',Dépense:'Ajouter une dépense',Recette:'Ajouter une recette',Personnel:'Ajouter un achat personnel'};
 const entryNormalize=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase().replace(/\s+/g,' ');
 function entrySuggestions(type,query,operations){
- const q=entryNormalize(query),found=new Map();
- operations.filter(o=>o[2]===type&&o[12]==='Actif').slice().sort((a,b)=>iso(b[5]).localeCompare(iso(a[5]))).forEach(o=>{
-  const k=entryNormalize(o[0]);if(k&&k!==q&&(!q||k.includes(q))&&!found.has(k))found.set(k,o[0]);
- });
- return [...found.values()].slice(0,3);
+ if(!['Courses','Retour courses'].includes(type))return [];
+ const q=entryNormalize(query);
+ return groceryFavorites.filter(name=>{const k=entryNormalize(name);return k!==q&&(!q||k.includes(q))});
 }
 function entryState(type,values,data){
  const credit=['Recette','Retour courses'].includes(type),groceries=type.includes('ourses'),advanceAllowed=['Dépense','Courses'].includes(type);
  const libelle=String(values.libelle||'').trim(),groupe=String(values.groupe||'').trim(),day=values.date||'',mode=values.mode||'joint';
- const qui=groceries?'Commun':values.qui||'',payeur=advanceAllowed&&['A','B'].includes(mode)?mode:'',attente=mode==='attente';
+ const qui=groceries?'Commun':values.qui||'',payeur=advanceAllowed&&['A','B'].includes(mode)?mode:'',paypal=!credit&&mode==='paypal',attente=mode==='attente'||paypal;
+ const personalChoice=type==='Dépense'&&values.personnel===true,canPersonal=type==='Dépense'&&['A','B'].includes(qui)&&!payeur;
  const banked=mode==='joint',bank=banked?(values.banque||day):'',validDate=t=>typeof t==='string'&&/^\d{4}-\d\d-\d\d$/.test(t)&&Number.isFinite(Date.parse(t))&&new Date(t).toISOString().slice(0,10)===t&&t<=data.jour;
  let n=null;try{const v=parse(String(values.centimes||''));if(Number.isSafeInteger(v)&&v>0&&v<=9999999999)n=v}catch{}
  const signed=n===null?null:(credit?1:-1)*n;
@@ -860,22 +867,23 @@ function entryState(type,values,data){
   if(banked&&validDate(bank))for(const f of data.flux||[])if(f[8]==='Actif'&&iso(f[2])===bank&&cents(f[1])===signed&&!duplicates.some(o=>o.id===f[11]))duplicates.push({label:f[0],date:bank,id:f[11]||f[9]});
  }
  const prior=banked&&validDate(bank)&&!!data.debutCycle&&bank<data.debutCycle;
- const valid=n!==null&&!!libelle&&libelle.length<=180&&groupe.length<=180&&validDate(day)&&(!banked||validDate(bank))&&validQui&&validMode;
- const a={type,libelle,centimes:n,date:day,qui};
+ const valid=n!==null&&!!libelle&&libelle.length<=180&&groupe.length<=180&&validDate(day)&&(!banked||validDate(bank))&&validQui&&validMode&&(!personalChoice||canPersonal);
+ const a={type:personalChoice&&canPersonal?'Personnel':type,libelle,centimes:n,date:day,qui};
+ if(paypal)a.categorie=PAYPAL_TAG;
  if(groupe)a.groupe=groupe;
  if(banked&&values.banque)a.banque=values.banque;
  if(payeur)a.payeur=payeur;if(attente)a.attente=true;
- return {valid,credit,groceries,n,signed,mode,banked,bank,payeur,attente,prior,duplicates,a,key:JSON.stringify(a)};
+ return {valid,credit,groceries,n,signed,mode,banked,bank,payeur,attente,paypal,canPersonal,prior,duplicates,a,key:JSON.stringify(a)};
 }
 function entryForm(type,values=null){
  if(pending)return retry();
  const credit=['Recette','Retour courses'].includes(type),groceries=type.includes('ourses'),advanceAllowed=['Dépense','Courses'].includes(type),personal=type==='Personnel';
  let cycle=d.cycle,revision=d.revision,form,submitButton,timer=null,controller=null,verified=null,wantedKey=null,lastInput=null,forcedDuplicate='',forcedOld='',disposed=false,reloaded=false,conflicts=0;
  const el=n=>form.elements.namedItem(n),node=s=>form.querySelector(s),active=()=>!disposed&&pop.open&&form.isConnected;
- const read=()=>Object.fromEntries(['centimes','libelle','date','mode','qui','banque','groupe'].map(k=>[k,el(k)?.value||'']));
+ const read=()=>({...Object.fromEntries(['centimes','libelle','date','mode','qui','banque','groupe'].map(k=>[k,el(k)?.value||''])),personnel:!!el('personnel')?.checked});
  const state=()=>entryState(type,read(),d);
  const initial=values?.centimes!=null?(typeof values.centimes==='number'?num(values.centimes):String(values.centimes)):'';
- const initialMode=advanceAllowed&&['A','B'].includes(values?.payeur)?values.payeur:values?.attente?'attente':'joint';
+ const initialMode=advanceAllowed&&['A','B'].includes(values?.payeur)?values.payeur:values?.attente?(!credit&&values.categorie===PAYPAL_TAG?'paypal':'attente'):'joint';
  const initialQui=values?.qui||(personal?'':'Commun');
  const signedMoney=n=>(n>0?'+':'')+money(n);
  const netText=n=>n<0?'Trop-versé : '+money(-n):n>0?'Reste à verser : '+money(n):'À jour';
@@ -914,7 +922,8 @@ function entryForm(type,values=null){
   if(s.payeur){
    const amount=Math.abs(z.restes.find(q=>q[0]===x.id)?.[2]||0);
    out+=entryLine('À rembourser à '+who(s.payeur),money(amount),'Remboursement ou déduction à enregistrer séparément.');
-  }else if(s.attente)out+=entryLine(s.credit?'Recette à pointer':'Dépense à pointer',money(s.n),'Le mouvement bancaire n’est pas encore enregistré.');
+  }else if(s.paypal)out+=entryLine('Débit PayPal à pointer',money(s.n),'Débit attendu sous 2 à 3 jours environ ; pointer à la date réelle.');
+  else if(s.attente)out+=entryLine(s.credit?'Recette à pointer':'Dépense à pointer',money(s.n),'Le mouvement bancaire n’est pas encore enregistré.');
   out+=entryLine('Solde bancaire pointé',money(z.banque),z.banque!==a.banque?signedMoney(z.banque-a.banque):'Inchangé');
   const changes=z.cible.map((n,i)=>n-a.cible[i]);
   if(changes.some(Boolean)){
@@ -961,7 +970,9 @@ function entryForm(type,values=null){
  function sync(){
   if(!active())return;
   const banked=el('mode').value==='joint';node('#entry-bank-date').hidden=!banked;el('banque').disabled=!banked;
-  const s=state();
+  let s=state();
+  node('#entry-paypal-info').hidden=!s.paypal;
+  if(el('personnel')){node('#entry-personal').hidden=!s.canPersonal;el('personnel').disabled=!s.canPersonal;if(!s.canPersonal)el('personnel').checked=false;s=state()}
   if(lastInput!==null&&lastInput!==s.key){el('doublon').checked=false;el('horsOuverture').checked=false;forcedDuplicate='';forcedOld=''}
   lastInput=s.key;
   const c=checks(s);
@@ -990,8 +1001,10 @@ function entryForm(type,values=null){
  field('Libellé','libelle',values?.libelle||'','text','required maxlength="180" autocomplete="off" placeholder="'+esc(groceries?'Ex. Leclerc Drive':credit?'Ex. Remboursement':'Ex. Restaurant')+'"')+
  '<div class="entry-suggestions" id="entry-suggestions" hidden></div>'+
  '<div class="entry-controls">'+day('date',credit?'Date de la recette':'Date d’achat',values?.date?iso(values.date):d.jour)+
- dropdown(credit?'Encaissement':'Paiement','mode', [['joint',credit?'Compte joint · crédité':'Compte joint · débité'],['attente',credit?'À encaisser':'À débiter'],...(advanceAllowed?['A','B'].map(k=>[k,'Avancé par '+who(k)]):[])],initialMode)+'</div>'+
+ dropdown(credit?'Encaissement':'Paiement','mode', [['joint',credit?'Compte joint · crédité':'Compte joint · débité'],...(!credit?[['paypal','PayPal · débit différé']]:[]),['attente',credit?'À encaisser':'À débiter'],...(advanceAllowed?['A','B'].map(k=>[k,'Avancé par '+who(k)]):[])],initialMode)+'</div>'+
  (groceries?'':dropdown(personal?'Achat de':'Répartition','qui',personal?[['','Choisir'],...['A','B'].map(k=>[k,who(k)])]:[['Commun','Commun'],...['A','B'].map(k=>[k,who(k)])],initialQui))+
+ (type==='Dépense'?'<div class="entry-personal" id="entry-personal" hidden><label><input type="checkbox" name="personnel"'+(values?.personnel?' checked':'')+'><span>Achat personnel <small>À distinguer dans le suivi personnel.</small></span></label></div>':'')+
+ '<p class="entry-paypal-info" id="entry-paypal-info" hidden>PayPal : la dépense est prise en compte immédiatement, mais le solde bancaire ne changera qu’au pointage du débit réel.</p>'+
  '<details class="entry-more"'+(values?.banque||values?.groupe?' open':'')+'><summary>Autres options</summary><div id="entry-bank-date">'+day('banque','Date bancaire si différente',values?.banque?iso(values.banque):'',false)+'</div>'+field('Groupe (facultatif)','groupe',values?.groupe||'','text','maxlength="180"')+'</details>'+
  '<div class="entry-warning" id="entry-duplicate" hidden><b>Opération potentiellement identique</b><p id="entry-dups"></p><label><input type="checkbox" name="doublon"><span>J’ai vérifié : c’est une autre opération.</span></label></div>'+
  '<div class="entry-warning" id="entry-prior" hidden><b>Date bancaire antérieure à l’ouverture</b><p>Vérifie le relevé pour éviter un double comptage.</p><label><input type="checkbox" name="horsOuverture"><span>Ce mouvement n’était pas inclus dans le solde d’ouverture.</span></label></div>'+
@@ -1005,7 +1018,7 @@ function entryForm(type,values=null){
  form=pop.querySelector('form');submitButton=form.querySelector('button.primary');submitButton.disabled=true;pop.addEventListener('close',onClose);
  ['centimes','date','mode','qui','banque','groupe'].forEach(k=>{if(el(k)){el(k).addEventListener('input',sync);el(k).addEventListener('change',sync)}});
  el('libelle').addEventListener('input',()=>{suggestions();sync()});el('libelle').addEventListener('change',sync);
- el('doublon').addEventListener('change',sync);el('horsOuverture').addEventListener('change',sync);
+ el('doublon').addEventListener('change',sync);el('horsOuverture').addEventListener('change',sync);if(el('personnel'))el('personnel').addEventListener('change',sync);
  node('#entry-retry').addEventListener('click',()=>{conflicts=0;wantedKey=null;sync()});
  drawAvailable();suggestions();sync();
 }
@@ -1041,7 +1054,7 @@ function edit(type,o=null,i=null,values=null){
 function clearPending(){const last=pending?.id;pending=null;try{if(JSON.parse(localStorage.getItem(slot)||'null')?.id===last)localStorage.removeItem(slot)}catch{}}
 function summary(a){
  const o=d.operations.find(x=>x[13]===a.cible),f=d.flux.filter(x=>(x[12]||x[9])===a.cible);
- const detail=(o?line('Opération',o[0]):'')+f.map(x=>line(x[0],money(cents(x[1])))).join('')+(a.liens||[]).map(l=>line(d.operations.find(x=>x[13]===l.id)?.[0]||'Opération',money(l.centimes??Math.abs(b.restes.find(x=>x[0]===l.id)?.[2]||0)))).join('')+(a.payeur?line('Avancé par',who(a.payeur)):'')+(a.attente?line('État','En attente'):'');
+ const detail=(o?line('Opération',o[0]):'')+f.map(x=>line(x[0],money(cents(x[1])))).join('')+(a.liens||[]).map(l=>line(d.operations.find(x=>x[13]===l.id)?.[0]||'Opération',money(l.centimes??Math.abs(b.restes.find(x=>x[0]===l.id)?.[2]||0)))).join('')+(a.payeur?line('Avancé par',who(a.payeur)):'')+(a.categorie===PAYPAL_TAG?line('Paiement','PayPal · débit différé'):'')+(a.attente?line('État','En attente'):'');
  
  return detail+'<h3>'+esc(a.type)+' · '+esc(a.libelle||who(a.qui)||'')+(a.libelle&&a.qui?' · '+esc(who(a.qui)):'')+'</h3>'+(a.date?line('Date',date(a.date)):'')+(a.banque?line('Banque',date(a.banque)):'')+(a.centimes!=null?line('Montant',money(a.centimes)):'')+(a.total!=null?line('Règlement',money(a.total)):'')+(a.solde!=null?line('Ouverture',money(cents(a.solde))):'')+(a.motif?line('Motif',a.motif):'')
 }
